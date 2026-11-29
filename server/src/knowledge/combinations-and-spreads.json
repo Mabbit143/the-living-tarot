@@ -714,9 +714,135 @@
       "sources": [
         "Greer"
       ]
+    },
+    {
+      "applies_to": "general",
+      "rule": "A second card can reinforce, oppose, or completely change the first card's meaning: ask which card strengthens it, which weakens it, and which gives it an entirely different angle (for example, the Four of Wands with the Ten of Cups is stronger, with the Three of Swords is weakened, and with the Eight of Wands becomes an overseas celebration).",
+      "sources": [
+        "Esselmont (Intuitive Tarot)"
+      ]
+    },
+    {
+      "applies_to": "general",
+      "rule": "Read a combination through its interactions, not just its keywords: how the suits interact, how a Major meets a Minor, how the numbers relate, which symbols repeat across the cards, and how the people in the cards relate — do they face each other or turn away?",
+      "sources": [
+        "Esselmont (Intuitive Tarot)"
+      ]
+    },
+    {
+      "applies_to": "general",
+      "rule": "Tell a single card's story as Scene–Action–Outcome–Moral: describe exactly what you see, ask what is happening and what came before and after, imagine the result, then name the deeper meaning. If you draw a blank in a reading, start telling the card's story and insight follows.",
+      "sources": [
+        "Esselmont (Intuitive Tarot)"
+      ]
+    },
+    {
+      "applies_to": "general",
+      "rule": "Symbols have traditional meanings and intuitive, personal ones, and neither is better than the other: a circle traditionally means cycle and wholeness, but you may associate it with commitment. Compare the same symbol across cards (a castle in the Four of Wands versus the Tower) and build your own library of symbols with your personal meanings.",
+      "sources": [
+        "Esselmont (Intuitive Tarot)"
+      ]
+    },
+    {
+      "applies_to": "general",
+      "rule": "Ask what, how, and why — not will, when, or should. Rephrase a closed question into an empowering one ('What do I need to know about...?', 'What do I need to do to achieve...?', 'What is standing in the way and how can I overcome it?'). A big question broken into follow-up questions becomes a custom spread, one card per question.",
+      "sources": [
+        "Esselmont (Intuitive Tarot)"
+      ]
+    },
+    {
+      "applies_to": "general",
+      "rule": "There are no good or bad cards — every card has light and shade. A 'bad' card in a positive position asks how to make that energy work for you; a 'good' card in a negative position asks what too much of that energy looks like. Let go of the need for black-and-white interpretations and more possibilities open up.",
+      "sources": [
+        "Esselmont (Intuitive Tarot)"
+      ]
+    },
+    {
+      "applies_to": "general",
+      "rule": "Learn the numbers 1–10 and you can derive any numbered card from number plus suit: 1 potential and new beginnings, 2 balance and partnership, 3 creativity and growth, 4 structure and stability, 5 change and conflict, 6 communication and harmony, 7 reflection and assessment, 8 mastery and action, 9 fruition and fulfillment, 10 completion and renewal. Reduce a Major Arcana number by digit-sum for its theme (the Tower, 16, becomes 7: assessment).",
+      "sources": [
+        "Esselmont (Intuitive Tarot)"
+      ]
+    },
+    {
+      "applies_to": "general",
+      "rule": "Never describe a card as masculine or feminine energy — describe the qualities directly: bold, active, daring, creative, clever for the Magician; wise, contemplative, intuitive, mysterious for the High Priestess. The Empress's sensuality and nurturance are not feminine and the Emperor's strength and authority are not masculine; they are capacities in everyone.",
+      "sources": [
+        "Burgess"
+      ]
+    },
+    {
+      "applies_to": "general",
+      "rule": "The archetypes are alive: card meanings are human-made and evolve, and the tarot is 'all made up' — an exercise in making meaning, not a reservoir of ancient secrets. The readings in any book are suggestions, not instructions, and your own meanings are legitimate; an archetype that doesn't evolve isn't an archetype, it's a statue.",
+      "sources": [
+        "Burgess"
+      ]
+    },
+    {
+      "applies_to": "general",
+      "rule": "Tarot does not predict the future; it helps us create it. A future position shows a trajectory, not a fate — creating the future means agency instead of fatalism, curiosity instead of control, experimentation instead of perfectionism, imagination instead of prescription. The observation itself changes the observed: pulling a card draws attention to an emotion, fear, or tendency, and by observing it you start to change it.",
+      "sources": [
+        "Burgess"
+      ]
+    },
+    {
+      "applies_to": "general",
+      "rule": "Think in both/and, not either/or: dualities are spectrums, and opposites can coexist — happy and sad, afraid and courageous, wrong and right at the same time. Read with 'wise mind', the space where emotional and rational input overlap, which is also where intuition lives: a calm, quiet sense of understanding that is both logical and emotional and something else altogether.",
+      "sources": [
+        "Burgess"
+      ]
+    },
+    {
+      "applies_to": "general",
+      "rule": "The Fool's Journey runs in three lines of seven, with the Fool as protagonist: Creation (Magician to Chariot) — the rigid archetypes and roles of the status quo, to be investigated and queered; Transition (Strength to Temperance) — entanglement and change in the middle space, facing fears and unlearning; Liberation (Devil to World) — tearing down harmful structures and dreaming the next creation. Then the journey starts again.",
+      "sources": [
+        "Burgess"
+      ]
+    },
+    {
+      "applies_to": "general",
+      "rule": "Work the five elements with no hierarchy: Wands are fire (action, passion, aspiration), Cups are water (feeling, connection, intuition), Swords are air (thought, intellect, communication), Pentacles are earth (resources, labor, the material life), and the Major Arcana are the fifth element, Aether or Spirit (meaning itself). No element or suit ranks above another; they intertwine and support each other.",
+      "sources": [
+        "Burgess"
+      ]
+    },
+    {
+      "applies_to": "general",
+      "rule": "Burgess's number matrix: Ace potential, Two balance, Three expansion, Four structure, Five challenge, Six harmony, Seven complication, Eight movement, Nine culmination, Ten completion. Note this differs from Esselmont's and Reed's number keywords (for example, Esselmont reads Seven as reflection and assessment, Reed as challenges) — treat number systems as tools for deriving meaning, not fixed truth.",
+      "sources": [
+        "Burgess"
+      ]
+    },
+    {
+      "applies_to": "court-cards",
+      "rule": "Courts are embodiments, not ages or genders: Pages are Students of their suit's element, Knights are Seekers, Queens are Sages, Kings are Stewards. A rank describes a relationship to the element — learning it, pursuing it, holding its wisdom, or caretaking it — and anyone can be any court.",
+      "sources": [
+        "Burgess"
+      ]
+    },
+    {
+      "applies_to": "general",
+      "rule": "Read by feel as well as by logic: an 'aha' moment, where something surprising suddenly seems obvious, means you're onto something; a lead-weight or deflated feeling is usually confirmation bias, or your fears reading the cards for you. If a conclusion carries a lot of emotion, it's probably fear; if it feels coldly logical, you're probably not leaving room for intuition.",
+      "sources": [
+        "Burgess"
+      ]
+    },
+    {
+      "applies_to": "general",
+      "rule": "The Devil is a system, not just a personal habit: whatever controls, manipulates, or oppresses — in statehouses, boardrooms, and in us. The reading asks what is pulling your strings and how to snip them; the Devil's adaptive side (risk-taking, experimentation, playfulness, defiance) is part of the same card.",
+      "sources": [
+        "Burgess"
+      ]
+    },
+    {
+      "applies_to": "general",
+      "rule": "On the Wheel of Fortune, the middle is where everything happens. Radical acceptance is not giving up: it is recognizing a situation in which you are traveling and have not arrived, in which you have cause both to celebrate and to fight. Find your center while the world keeps worlding.",
+      "sources": [
+        "Burgess"
+      ]
     }
   ],
-  "notes": "Where the books disagree: on reversals, Papez treats them as optional and argues the tarot is already balanced between light and shadow, while Clark calls dual upright/reversed meanings the more traditional and more nuanced method, and Esselmont offers four reversal methods (internalised energy, too much or too little, blocked, upside-down imagery) and advises picking one method for a whole reading. On the Celtic Cross tenth position, Papez reads it as the key to the outcome rather than the outcome itself, while Fiebig's Celtic/Sun Cross variations call the tenth card the outcome, goal, or task. On elements, Ethony's interaction table (fire-earth oppose, water-air oppose, air-earth merely dilute) differs from the classic Golden Dawn elemental dignities, where fire-earth and water-air are neutral rather than opposing; the app should treat Ethony's version as one system, not the only one. On numbers, Fiebig argues numbers have no inherent meaning beyond their functional value, while Esselmont and Papez both use numerology (repeating numbers, digit sums) as a live interpretive tool. On the five-card spread, Fiebig defines no single standard five-card layout — the five-card set used here (Situation / Challenge / Guidance / Hidden influence / Outcome) is the standard general-purpose layout, while Fiebig's own five-card variants include the Trend (what you have, what you are looking for, what you should do, what you want, what is important now) and Present and Future, both catalogued or noted here. Every principle in this file is grounded in a named source, and the elemental interaction rules are Ethony's system rather than a universal one. What the books do not cover: none of the sources gives a systematic table of how specific card pairs combine beyond Esselmont's per-card suggested combinations, so pair-level meanings must be computed from the keyword-addition and elemental rules rather than looked up; none gives rules for chains of three or more cards beyond Papez's five-step method; none addresses how a user's personal lexicon should override or blend with a traditional combination reading; none gives rules for reversed cards in specific spread positions beyond the general reversal methods; and none covers timing in combinations except Ethony's court-card timing chapter, which is not summarised here. The Fiebig book contains 122 layouts; this catalog is a curated 11, chosen for general-purpose use, and the app's 1-, 3-, and 5-card spreads are listed first.\n\nEden Gray adds three full spreads (Ancient Celtic Method, Horoscope Method, Tree of Life Method), each with a complete sample reading, plus suit-preponderance and significator rules. She gives no dedicated two-card pair-combination chapter and no short 1- or 3-card spreads. Her Ancient Celtic Method is a distinct variant from the Celtic Cross already in the catalog (Papez's position set) — both are kept. Her Tree of Life chapter also describes a full Life-reading variant (seven cards at each Tree position, spread three times for past/present/future, at most once a year per querent). On clarifiers, Weber allows up to seven clarifying cards for a question, while Reed advises drawing at most one — the two books disagree on how many clarifiers a reading should use. Greer (21 Ways) is partial coverage: the book is a scanned image-only PDF with no text layer, so only a bounded sample of 20 pages was read — the contents (all 21 steps) plus Steps 8 (Metaphor), 12 (Modification) and 14 (Dignity & Theme) in detail; the full text was not extracted.",
+  "notes": "Where the books disagree: on reversals, Papez treats them as optional and argues the tarot is already balanced between light and shadow, while Clark calls dual upright/reversed meanings the more traditional and more nuanced method, and Esselmont offers four reversal methods (internalised energy, too much or too little, blocked, upside-down imagery) and advises picking one method for a whole reading. On the Celtic Cross tenth position, Papez reads it as the key to the outcome rather than the outcome itself, while Fiebig's Celtic/Sun Cross variations call the tenth card the outcome, goal, or task. On elements, Ethony's interaction table (fire-earth oppose, water-air oppose, air-earth merely dilute) differs from the classic Golden Dawn elemental dignities, where fire-earth and water-air are neutral rather than opposing; the app should treat Ethony's version as one system, not the only one. On numbers, Fiebig argues numbers have no inherent meaning beyond their functional value, while Esselmont and Papez both use numerology (repeating numbers, digit sums) as a live interpretive tool. On the five-card spread, Fiebig defines no single standard five-card layout — the five-card set used here (Situation / Challenge / Guidance / Hidden influence / Outcome) is the standard general-purpose layout, while Fiebig's own five-card variants include the Trend (what you have, what you are looking for, what you should do, what you want, what is important now) and Present and Future, both catalogued or noted here. Every principle in this file is grounded in a named source, and the elemental interaction rules are Ethony's system rather than a universal one. What the books do not cover: none of the sources gives a systematic table of how specific card pairs combine beyond Esselmont's per-card suggested combinations, so pair-level meanings must be computed from the keyword-addition and elemental rules rather than looked up; none gives rules for chains of three or more cards beyond Papez's five-step method; none addresses how a user's personal lexicon should override or blend with a traditional combination reading; none gives rules for reversed cards in specific spread positions beyond the general reversal methods; and none covers timing in combinations except Ethony's court-card timing chapter, which is not summarised here. The Fiebig book contains 122 layouts; this catalog is a curated 11, chosen for general-purpose use, and the app's 1-, 3-, and 5-card spreads are listed first.\n\nEden Gray adds three full spreads (Ancient Celtic Method, Horoscope Method, Tree of Life Method), each with a complete sample reading, plus suit-preponderance and significator rules. She gives no dedicated two-card pair-combination chapter and no short 1- or 3-card spreads. Her Ancient Celtic Method is a distinct variant from the Celtic Cross already in the catalog (Papez's position set) — both are kept. Her Tree of Life chapter also describes a full Life-reading variant (seven cards at each Tree position, spread three times for past/present/future, at most once a year per querent). On clarifiers, Weber allows up to seven clarifying cards for a question, while Reed advises drawing at most one — the two books disagree on how many clarifiers a reading should use. Greer (21 Ways) is partial coverage: the book is a scanned image-only PDF with no text layer, so only a bounded sample of 20 pages was read — the contents (all 21 steps) plus Steps 8 (Metaphor), 12 (Modification) and 14 (Dignity & Theme) in detail; the full text was not extracted.\n\nRound 3 disagreements and notes. Burgess vs the traditional reading: the Empress is not feminine and the Emperor is not masculine authority — Burgess reclaims the Emperor as custodian/steward and the Empress as ungendered creative capacity; the majority reading stands as primary and Burgess's reframe is recorded as dissent in each card's notes. Justice: Burgess says balance does not exist as a static state (constant small adjustments plus action), against the traditional balance reading. The Fool: Burgess's hopeful, subversive Fool counters Stuart's dark reading. On numbers, three systems now disagree: Esselmont (Intuitive Tarot) reads Seven as reflection/assessment and Six as communication/cooperation/harmony; Reed reads Seven as challenges and Six as balance; Burgess reads Six as harmony, Seven as complication, Eight as movement, Nine as culmination. Treat number keywords as tools, not fixed truth. Esselmont's four reversal methods (internalised, too much/too little, blocked, upside-down imagery) were already in the synthesis from round-1 Esselmont and were not re-added. The Devil-as-system reading from Burgess aligns with Weber's round-2 Devil-as-system.",
   "positional_rules": [
     {
       "applies_to": "general",
@@ -1133,6 +1259,41 @@
       "rule": "A single card becomes a spread when you give its position a name or focus — daily advice, evening reflection, preparation, or a focus for the day — which gives the card context to work with.",
       "sources": [
         "Papez"
+      ]
+    },
+    {
+      "applies_to": "general",
+      "rule": "In the Celtic Cross, read the dynamics between positions, not just each position alone: compare Above (goal) with Below (subconscious) for alignment between what drives you and what you aspire to; Above with Outcome; Future with Outcome; Below with Hopes/Fears; Advice with Outcome. Misalignment between a pair is the reading's real work.",
+      "sources": [
+        "Esselmont (Intuitive Tarot)"
+      ]
+    },
+    {
+      "applies_to": "general",
+      "rule": "In a Hopes/Fears position, what you hope for may also be what you fear — the two intertwine, and that which you hope for may fail to happen precisely because you fear it. If the position is hard to read, draw a second card for clarification and read the two together.",
+      "sources": [
+        "Esselmont (Intuitive Tarot)"
+      ]
+    },
+    {
+      "applies_to": "general",
+      "rule": "In a Below (subconscious) position, a reversed card likely signals the message is unknown to the querent — a subconscious driver they have not yet seen. Read it as the deeper trend beneath the situation, not as something they are hiding on purpose.",
+      "sources": [
+        "Esselmont (Intuitive Tarot)"
+      ]
+    },
+    {
+      "applies_to": "general",
+      "rule": "Meaning lives in the spaces between cards as well as in card-plus-position: read the juxtaposition, the overlap, and the margins. The meaning comes from where things meet — from the buzz of intuition hovering like a static field between the cards — not only from each card on its own.",
+      "sources": [
+        "Burgess"
+      ]
+    },
+    {
+      "applies_to": "general",
+      "rule": "A custom spread is built by breaking the question into follow-up questions, one card per question. Keep it simple: clarity and alignment matter more than an elaborate layout, and a three-card spread that answers the real question beats a twenty-card spread that doesn't.",
+      "sources": [
+        "Esselmont (Intuitive Tarot)"
       ]
     }
   ],
@@ -4387,6 +4548,296 @@
       ],
       "sources": [
         "Papez"
+      ]
+    },
+    {
+      "cards": 3,
+      "name": "Problem, Cause, Solution",
+      "positions": [
+        {
+          "label": "The nature of your problem",
+          "meaning": "What the problem actually is, as it stands right now.",
+          "position": 1
+        },
+        {
+          "label": "The cause",
+          "meaning": "What brought this problem about or keeps it going.",
+          "position": 2
+        },
+        {
+          "label": "The solution",
+          "meaning": "What would resolve it or move it forward.",
+          "position": 3
+        }
+      ],
+      "purpose": "Esselmont's general three-card spread for untangling a problem: name it, find its cause, find its solution.",
+      "sources": [
+        "Esselmont (Intuitive Tarot)"
+      ]
+    },
+    {
+      "cards": 3,
+      "name": "Where You Stand, Aspiration, How to Get There",
+      "positions": [
+        {
+          "label": "Where you stand now",
+          "meaning": "Your current position in relation to what you want.",
+          "position": 1
+        },
+        {
+          "label": "What you aspire to",
+          "meaning": "The goal or outcome you are reaching for.",
+          "position": 2
+        },
+        {
+          "label": "How to get there",
+          "meaning": "The path or steps that bridge where you are and where you want to be.",
+          "position": 3
+        }
+      ],
+      "purpose": "Esselmont's three-card spread for the future: from your present position toward an aspiration.",
+      "sources": [
+        "Esselmont (Intuitive Tarot)"
+      ]
+    },
+    {
+      "cards": 3,
+      "name": "Aspiration, Obstacle, How to Overcome",
+      "positions": [
+        {
+          "label": "What you aspire to",
+          "meaning": "The goal or outcome you are reaching for.",
+          "position": 1
+        },
+        {
+          "label": "What is standing in your way",
+          "meaning": "The obstacle or block between you and the aspiration.",
+          "position": 2
+        },
+        {
+          "label": "How you can overcome this",
+          "meaning": "What would get you past the obstacle.",
+          "position": 3
+        }
+      ],
+      "purpose": "Esselmont's three-card spread for the future: name the aspiration, face the obstacle, find the way through.",
+      "sources": [
+        "Esselmont (Intuitive Tarot)"
+      ]
+    },
+    {
+      "cards": 3,
+      "name": "Help, Hinder, Unrealized Potential",
+      "positions": [
+        {
+          "label": "What will help you",
+          "meaning": "The support, resource, or energy working in your favor.",
+          "position": 1
+        },
+        {
+          "label": "What will hinder you",
+          "meaning": "What will work against you or slow you down.",
+          "position": 2
+        },
+        {
+          "label": "What is your unrealized potential",
+          "meaning": "The capacity in you that has not yet been used.",
+          "position": 3
+        }
+      ],
+      "purpose": "Esselmont's three-card spread for the future: help, hindrance, and the potential you haven't tapped yet.",
+      "sources": [
+        "Esselmont (Intuitive Tarot)"
+      ]
+    },
+    {
+      "cards": 3,
+      "name": "What You Can Change, What You Can't Change, What You May Not Be Aware Of",
+      "positions": [
+        {
+          "label": "What you can change",
+          "meaning": "The part of the past situation that is still in your hands.",
+          "position": 1
+        },
+        {
+          "label": "What you can't change",
+          "meaning": "The part that is fixed and needs accepting rather than fighting.",
+          "position": 2
+        },
+        {
+          "label": "What you may not be aware of",
+          "meaning": "The hidden piece of the situation you haven't seen yet.",
+          "position": 3
+        }
+      ],
+      "purpose": "Esselmont's three-card spread for understanding the past: separate what you can change from what you can't, and surface what you missed.",
+      "sources": [
+        "Esselmont (Intuitive Tarot)"
+      ]
+    },
+    {
+      "cards": 3,
+      "name": "What Worked Well, What Didn't, Key Learnings",
+      "positions": [
+        {
+          "label": "What worked well",
+          "meaning": "What went right and is worth repeating.",
+          "position": 1
+        },
+        {
+          "label": "What didn't work well",
+          "meaning": "What went wrong or fell short.",
+          "position": 2
+        },
+        {
+          "label": "Key learnings",
+          "meaning": "The lesson to carry forward from both.",
+          "position": 3
+        }
+      ],
+      "purpose": "Esselmont's three-card spread for understanding the past: a short review that ends in learning, not blame.",
+      "sources": [
+        "Esselmont (Intuitive Tarot)"
+      ]
+    },
+    {
+      "cards": 3,
+      "name": "Stop, Start, Continue",
+      "positions": [
+        {
+          "label": "Stop",
+          "meaning": "What to stop doing — the habit or pattern to drop.",
+          "position": 1
+        },
+        {
+          "label": "Start",
+          "meaning": "What to start doing — the new move to try.",
+          "position": 2
+        },
+        {
+          "label": "Continue",
+          "meaning": "What to keep doing — what is already working.",
+          "position": 3
+        }
+      ],
+      "purpose": "Esselmont's three-card spread for self-discovery: one thing to stop, one to start, one to keep.",
+      "sources": [
+        "Esselmont (Intuitive Tarot)"
+      ]
+    },
+    {
+      "cards": 3,
+      "name": "Conscious, Subconscious, Super-conscious Mind",
+      "positions": [
+        {
+          "label": "Your conscious mind",
+          "meaning": "What you know and are aware of right now.",
+          "position": 1
+        },
+        {
+          "label": "Your subconscious mind",
+          "meaning": "What is running underneath, out of awareness.",
+          "position": 2
+        },
+        {
+          "label": "Your super-conscious mind",
+          "meaning": "The higher perspective — what your wisest self sees.",
+          "position": 3
+        }
+      ],
+      "purpose": "Esselmont's three-card spread for self-discovery: the three levels of mind on one question.",
+      "sources": [
+        "Esselmont (Intuitive Tarot)"
+      ]
+    },
+    {
+      "cards": 4,
+      "name": "Weekly Spread (Burgess)",
+      "positions": [
+        {
+          "label": "Overall outlook",
+          "meaning": "The shape of the week ahead as a whole.",
+          "position": 1
+        },
+        {
+          "label": "The week's challenge",
+          "meaning": "What will test you this week.",
+          "position": 2
+        },
+        {
+          "label": "The week's blessing",
+          "meaning": "What will support or delight you this week.",
+          "position": 3
+        },
+        {
+          "label": "The week's advice",
+          "meaning": "How to move through the week well.",
+          "position": 4
+        }
+      ],
+      "purpose": "Burgess's four-card spread for everyday guidance: ask 'What do I need to know about the week ahead?', draw the four cards at the start of the week, journal about them as things come up, and look back at the end of the week to see how the cards showed up — a way to reverse-engineer meanings personally.",
+      "sources": [
+        "Burgess"
+      ]
+    },
+    {
+      "cards": 10,
+      "name": "Celtic Cross — Esselmont Version",
+      "positions": [
+        {
+          "label": "The Present",
+          "meaning": "What is happening right now, and the querent's state of mind.",
+          "position": 1
+        },
+        {
+          "label": "The Challenge",
+          "meaning": "The immediate challenge or problem; if resolved, life gets much easier. Even a positive card here is still a challenge.",
+          "position": 2
+        },
+        {
+          "label": "The Past",
+          "meaning": "The events that led up to the present situation and how the challenge came about.",
+          "position": 3
+        },
+        {
+          "label": "The Future",
+          "meaning": "What is likely to occur in the next few weeks or months — the next step, not the final outcome.",
+          "position": 4
+        },
+        {
+          "label": "Above",
+          "meaning": "The querent's goal, aspiration, or best outcome — what they are working toward consciously.",
+          "position": 5
+        },
+        {
+          "label": "Below",
+          "meaning": "The subconscious: underlying feelings and trends, what is truly driving the querent. A reversed card here likely means the message is unknown to them.",
+          "position": 6
+        },
+        {
+          "label": "Advice",
+          "meaning": "What the querent can do to address the challenges, taking everything in the reading into account.",
+          "position": 7
+        },
+        {
+          "label": "External influences",
+          "meaning": "The people, energies, or events that will affect the outcome and are beyond the querent's control.",
+          "position": 8
+        },
+        {
+          "label": "Hopes and/or fears",
+          "meaning": "What the querent hopes for and fears — the two closely intertwine, so what is hoped for may also be feared. Draw a clarifier if stuck.",
+          "position": 9
+        },
+        {
+          "label": "Outcome",
+          "meaning": "Where the situation is heading if the querent continues their current course. The outcome is not set in stone; changing the path changes the outcome.",
+          "position": 10
+        }
+      ],
+      "purpose": "Esselmont's version of the Celtic Cross. Read the dynamics between positions — Above vs Below, Above vs Outcome, Future vs Outcome, Below vs Hopes/Fears, Advice vs Outcome — as well as each position on its own; that is where the deeper insight lives.",
+      "sources": [
+        "Esselmont (Intuitive Tarot)"
       ]
     }
   ],

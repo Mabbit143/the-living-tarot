@@ -161,7 +161,7 @@
       ]
     }
   ],
-  "notes": "App design (not from the books): the three-voice system itself (The Familiar / The Mystic / The Interpreter) and their tone profiles; the conversational step-by-step flows per spread, including the reader checking in with the user between sections and offering to store personal associations mid-reading; the grounding/next-step question type; the 'does that land?' style of resonance checks; and the idea of the reader remembering and reusing the user's personal lexicon in later readings. The books do support the underlying moves — Esselmont's intuition-before-the-book order, Papez's personal keywords and 'no wrong answers' rule, and Hamaker-Zondag's insistence that the reading is a mirror, not a verdict — but none of them scripts a chatbot dialogue, so the dialogue shape is app design built on those principles. Where the books are thin on conversational technique: none of the nine sources gives example dialogue for a reader talking with a querent — they describe method (steps, positions, keyword addition) and leave the actual talking to the reader. There is almost nothing on how to handle a querent disagreeing with an interpretation, how to ask follow-up questions mid-reading, or how to revisit an earlier reading in conversation; the guidance here for those moments is inferred from Esselmont's 'the guide is not gospel' stance, Papez's rule that there are no wrong keywords, Hamaker-Zondag's view of the cards as a mirror of the unconscious, and Place's advice to ask the higher self for a better course of action when a reading is unwelcome. Ethony's rule about following the querent's own language (including gendered language and relationship terms) is the one explicit conversational rule found in the sources and is reflected in the voices and weaving sections. Fiebig's one direct contribution to question style is that yes/no questions are acceptable if the question matters to the querent — the other books (Esselmont, Hamaker-Zondag) steer away from yes/no and from 'will I / should I' phrasing, and this file follows that majority while noting Fiebig's dissent. Sources drawn on most: Esselmont (question style, intuition-first reading, telling the story of a whole spread, reflective questions), Papez (five-step reading method, keyword addition for combinations, personal keywords, spread positions as half the interpretation, hopes-and-fears), Hamaker-Zondag (tendencies not fixed fate, honesty and hidden motives, questions about third parties, reading as a mirror), Place (clear statement of purpose, reading the layout as one picture or story, follow-up questions to the higher self), Fiebig (the whole layout gives the answer, yes/no dissent, quintessence as a summary title). Eden Gray, Stuart, Clark, and Ethony contributed less to conversational technique — Gray and Clark mainly supply card meanings, Stuart supplies self-development framing, and Ethony supplies court-card-as-person readings and the follow-the-querent's-language rule.\n\nRound 2 (Nov 24): six further books merged in — How to Read Tarot (Adams), Tarot for One (Weber), The Big Book of Tarot Symbols (Dean), The Cards You’re Dealt (Reed), The Neuroscience of Tarot (Ramakrishnan), and Unlocking the Tarot: Create Your Own Keys, which proved to be the SAME book as round-1 Papez and was merged under \"Papez\", not as a new source. New keys: reading_techniques and intuition_notes (both lists of {text, source}). Greer’s 21 Ways was only partially readable (scanned PDF, OCR too poor for full extraction); its contribution is recorded in synthesis-notes.md, not in this file. Greer (21 Ways) is partial coverage — a scanned image-only PDF, so only a bounded sample was read (contents plus Steps 8, 12, 14 in detail); the Greer entries here are glosses of the step names, not full-text extraction.",
+  "notes": "App design (not from the books): the three-voice system itself (The Familiar / The Mystic / The Interpreter) and their tone profiles; the conversational step-by-step flows per spread, including the reader checking in with the user between sections and offering to store personal associations mid-reading; the grounding/next-step question type; the 'does that land?' style of resonance checks; and the idea of the reader remembering and reusing the user's personal lexicon in later readings. The books do support the underlying moves — Esselmont's intuition-before-the-book order, Papez's personal keywords and 'no wrong answers' rule, and Hamaker-Zondag's insistence that the reading is a mirror, not a verdict — but none of them scripts a chatbot dialogue, so the dialogue shape is app design built on those principles. Where the books are thin on conversational technique: none of the nine sources gives example dialogue for a reader talking with a querent — they describe method (steps, positions, keyword addition) and leave the actual talking to the reader. There is almost nothing on how to handle a querent disagreeing with an interpretation, how to ask follow-up questions mid-reading, or how to revisit an earlier reading in conversation; the guidance here for those moments is inferred from Esselmont's 'the guide is not gospel' stance, Papez's rule that there are no wrong keywords, Hamaker-Zondag's view of the cards as a mirror of the unconscious, and Place's advice to ask the higher self for a better course of action when a reading is unwelcome. Ethony's rule about following the querent's own language (including gendered language and relationship terms) is the one explicit conversational rule found in the sources and is reflected in the voices and weaving sections. Fiebig's one direct contribution to question style is that yes/no questions are acceptable if the question matters to the querent — the other books (Esselmont, Hamaker-Zondag) steer away from yes/no and from 'will I / should I' phrasing, and this file follows that majority while noting Fiebig's dissent. Sources drawn on most: Esselmont (question style, intuition-first reading, telling the story of a whole spread, reflective questions), Papez (five-step reading method, keyword addition for combinations, personal keywords, spread positions as half the interpretation, hopes-and-fears), Hamaker-Zondag (tendencies not fixed fate, honesty and hidden motives, questions about third parties, reading as a mirror), Place (clear statement of purpose, reading the layout as one picture or story, follow-up questions to the higher self), Fiebig (the whole layout gives the answer, yes/no dissent, quintessence as a summary title). Eden Gray, Stuart, Clark, and Ethony contributed less to conversational technique — Gray and Clark mainly supply card meanings, Stuart supplies self-development framing, and Ethony supplies court-card-as-person readings and the follow-the-querent's-language rule.\n\nRound 2 (Nov 24): six further books merged in — How to Read Tarot (Adams), Tarot for One (Weber), The Big Book of Tarot Symbols (Dean), The Cards You’re Dealt (Reed), The Neuroscience of Tarot (Ramakrishnan), and Unlocking the Tarot: Create Your Own Keys, which proved to be the SAME book as round-1 Papez and was merged under \"Papez\", not as a new source. New keys: reading_techniques and intuition_notes (both lists of {text, source}). Greer’s 21 Ways was only partially readable (scanned PDF, OCR too poor for full extraction); its contribution is recorded in synthesis-notes.md, not in this file. Greer (21 Ways) is partial coverage — a scanned image-only PDF, so only a bounded sample was read (contents plus Steps 8, 12, 14 in detail); the Greer entries here are glosses of the step names, not full-text extraction.\n\nRound 3 additions. Esselmont's Intuitive Tarot (a method book, no per-card meanings) contributed the Scene-Action-Outcome-Moral story method, the 'No Spread' spread, custom spreads built from follow-up questions, question rephrasing (what/how/why, not will/when/should), ten questions not to ask, and intuition-building practices (silence before a reading, reading aloud, getting feedback). Burgess's Radical Tarot contributed the no-gendered-cards rule, archetypes-are-alive, tarot-creates-the-future, both/and and wise-mind reading, the Fool's Journey in three lines, and the Student/Seeker/Sage/Steward court system. Burgess gives no reversals system and no dedicated spreads section — his one spread (the four-card weekly spread) is in the catalog, and his reversed fields stay as the existing synthesis.",
   "questions_not_predictions": [
     {
       "example_questions": [
@@ -319,6 +319,22 @@
         "What would the wisest version of you do with this?"
       ],
       "source": "Papez (round 2)"
+    },
+    {
+      "question_type": "empowering questions (Esselmont, Intuitive Tarot)",
+      "example_questions": [
+        "What is coming into my conscious awareness about... [situation]?",
+        "What might I experience if... [possible scenario]?",
+        "What does my soul need from me right now?",
+        "How can I live in alignment with my highest good?",
+        "What new opportunities are emerging?",
+        "What soul lesson am I discovering right now?",
+        "Where are my blind spots?",
+        "How can I create more [desired feeling] in my life right now?",
+        "What actions do I need to take to manifest my goals?",
+        "What matters most in my life right now?"
+      ],
+      "source": "Esselmont (Intuitive Tarot)"
     }
   ],
   "responding_to_user_interpretation": [
@@ -686,6 +702,54 @@
     {
       "technique": "Ask the question well (Greer Step 9, Query & Snapshots): shape the query before drawing, and take a snapshot of the card's first impression before analyzing it.",
       "source": "Greer"
+    },
+    {
+      "technique": "Read a single card as a story — Scene, Action, Outcome, Moral. Describe exactly what you see, ask what is happening and what came before and after, imagine the result, then name the deeper meaning. If you draw a blank mid-reading, start telling the card's story and your intuition will follow.",
+      "source": "Esselmont (Intuitive Tarot)"
+    },
+    {
+      "technique": "Try the 'No Spread' spread: draw one card, interpret it, and let it generate your next question. Answer each new question with a new card and keep going until the reading feels complete. There are no predetermined positions — each card shapes the next question.",
+      "source": "Esselmont (Intuitive Tarot)"
+    },
+    {
+      "technique": "Build a custom spread from follow-up questions: break a big question into smaller ones ('What is coming into my awareness about this?', 'How can I discover my purpose?', 'What might stand in the way?') and draw one card per question. Keep it simple — clarity and alignment over an elaborate layout.",
+      "source": "Esselmont (Intuitive Tarot)"
+    },
+    {
+      "technique": "Rephrase closed questions before reading: if a question starts with will, when, or should, rewrite it with what, how, or why ('Will I find love?' becomes 'What can I do to create the love life I truly desire?'). Write out three empowering versions and pick the one that gets to the heart of what you really want to know.",
+      "source": "Esselmont (Intuitive Tarot)"
+    },
+    {
+      "technique": "Do not ask the tarot questions it cannot answer well: about another person's private life, the lottery, whether someone hates you, when you will die, the name of a soulmate, pregnancy or health outcomes, or 'Should I...?' decisions. Reframe each toward what you can influence ('What can I do to support my loved one?' rather than 'Will her cancer go into remission?').",
+      "source": "Esselmont (Intuitive Tarot)"
+    },
+    {
+      "technique": "Practice silence before a reading: stop and listen for the silence to clear away mental chatter and make space for your inner voice. Before every reading, pause, breathe, and see what comes — intuition works best when you are not trying to force it.",
+      "source": "Esselmont (Intuitive Tarot)"
+    },
+    {
+      "technique": "Read aloud, or record yourself reading: verbalizing lets the words and thoughts flow more freely, and speaking every thought as it occurs — without judgment — is one of the fastest ways to build trust in your intuition. Recordings also keep a record of the reading.",
+      "source": "Esselmont (Intuitive Tarot)"
+    },
+    {
+      "technique": "Get feedback on your hunches: during a reading, check in ('I'm seeing this — does that resonate?'); after a reading, check back days and weeks later to see how the cards played out. The more positive feedback you get, the more you will trust the niggling feeling during a reading, no matter how 'out there' it seems.",
+      "source": "Esselmont (Intuitive Tarot)"
+    },
+    {
+      "technique": "Ask why and how questions — they yield the richest readings — along with open-ended 'What do I need to know?' questions. Avoid yes/no questions: tarot is a tool for exploration, not precision, and life is seldom so binary.",
+      "source": "Burgess"
+    },
+    {
+      "technique": "Shuffle as meditation: shuffle while mulling over the question, letting the rhythm loosen the mind and make space for thoughts and feelings to drift up from the subconscious. Stop when it feels right; if you shuffle endlessly, declare a stopping point ('three more shuffles') and stick to it.",
+      "source": "Burgess"
+    },
+    {
+      "technique": "Choose your spread before you start shuffling — or make one up on the fly as you shuffle; either way, know your positions before you start putting cards on the table. Pick a spread that suits the question and doesn't feel overwhelming; smaller spreads are better when starting out.",
+      "source": "Burgess"
+    },
+    {
+      "technique": "If you disagree with a book's interpretation, ask yourself why and chase it to the roots: unwind your own understanding and germinate your own tarot. A reading that challenges you is beautiful — it is an invitation to discover your own relationship with the card.",
+      "source": "Burgess"
     }
   ],
   "intuition_notes": [
@@ -988,6 +1052,46 @@
     {
       "note": "Tell the card's story (Greer Step 4, Story): narrate what is happening in the image as a story — the plot you invent reveals what the card means to you.",
       "source": "Greer"
+    },
+    {
+      "note": "Intuition bridges the conscious and subconscious mind and is the voice of your Higher Self. Everyone has it — it is not a gift for a chosen few. The question is whether you choose to tap into it.",
+      "source": "Esselmont (Intuitive Tarot)"
+    },
+    {
+      "note": "Pay attention to your first reactions during a reading: where is your eye drawn, what color, object, person, or shape grabs you, and what do you feel — genuinely happy, or a strange nagging suspicion something isn't right? Different people pick up different senses: clear hearing, clear seeing, clear feeling, clear knowing.",
+      "source": "Esselmont (Intuitive Tarot)"
+    },
+    {
+      "note": "Call it as you see it: say what comes to you even if it seems 'out there' and you don't understand it yet. The worst that can happen is you are wrong — acknowledge it and move on. Worse is sensing something, never mentioning it, and finding out months later your intuition was right.",
+      "source": "Esselmont (Intuitive Tarot)"
+    },
+    {
+      "note": "Rote memorization shuts down intuition. Traditional meanings are the foundation, but keywords are prompts, not readings — a reading is not keywords alone. Balance reading about what cards mean with feeling into each card, learning its story, knowing the systems, interpreting its symbolism, and attaching your own experiences to it.",
+      "source": "Esselmont (Intuitive Tarot)"
+    },
+    {
+      "note": "Traditional and intuitive symbolism both play a role: a circle traditionally means cycle, infinity, and wholeness, but you might associate it with commitment (a ring). Neither approach is better. Keep a notebook of symbols and what they mean to you — your own library, not someone else's interpretation.",
+      "source": "Esselmont (Intuitive Tarot)"
+    },
+    {
+      "note": "There is no 'right' way to shuffle, draw cards, or read reversals — and the rumor that your first deck must be gifted is gatekeeping, not tradition. You can buy your first deck. The only wrong way to read tarot is to give up your power to it.",
+      "source": "Burgess"
+    },
+    {
+      "note": "The archetypes are alive and made by us, from us — they change, morph, die, and splinter as our knowledge, culture, and ideals change. An archetype that doesn't evolve isn't an archetype, it's a statue; a tarot that isn't responsive and reflective isn't a tool, it's a relic.",
+      "source": "Burgess"
+    },
+    {
+      "note": "Tarot lives in the in-between: between the random shuffle and the ordered spread, uncertainty and certainty, unknown and known. Its magic happens in the liminal space where the strange can become normal and the normal strange — that is where we grow, discover, and transform.",
+      "source": "Burgess"
+    },
+    {
+      "note": "The observer effect applies to readings: pulling a card draws your attention to an emotion, fear, thought, or behavioral tendency, and by observing that part of yourself you start to change how it directs your life. Through simple awareness you think, act, or perceive slightly differently than you otherwise would.",
+      "source": "Burgess"
+    },
+    {
+      "note": "Say what you actually mean instead of 'masculine energy' or 'feminine energy': describe the qualities — bold, active, daring, creative, clever; wise, contemplative, intuitive, mysterious. Gendering intrinsic human qualities creates a rift between people and within people.",
+      "source": "Burgess"
     }
   ]
 }
