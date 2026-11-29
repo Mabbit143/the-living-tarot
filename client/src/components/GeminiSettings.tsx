@@ -6,9 +6,10 @@ import type { Db } from '../lib/types';
 interface Props {
   db: Db;
   updateDb: (fn: (db: Db) => Db) => void;
+  onConnected?: () => void;
 }
 
-export default function GeminiSettings({ db, updateDb }: Props) {
+export default function GeminiSettings({ db, updateDb, onConnected }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [configured, setConfigured] = useState(false);
   const [connecting, setConnecting] = useState(false);
@@ -33,6 +34,7 @@ export default function GeminiSettings({ db, updateDb }: Props) {
       await connectGemini(key);
       setConfigured(true);
       dialog.current?.close();
+      onConnected?.();
     } catch (error) {
       setError(error instanceof Error ? error.message : 'Could not connect to Gemini.');
     } finally {

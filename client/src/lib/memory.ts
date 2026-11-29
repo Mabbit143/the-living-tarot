@@ -6,13 +6,30 @@
 import { getCard } from './knowledge';
 import type { MemoryItem, Reading } from './types';
 
-export function suggestMemories(reading: Reading): Omit<MemoryItem, 'id' | 'createdAt'>[] {
+export function suggestMemories(reading: Reading, userTexts: string[] = [], distilled?: string): Omit<MemoryItem, 'id' | 'createdAt'>[] {
   const suggestions: Omit<MemoryItem, 'id' | 'createdAt'>[] = [];
 
   // Note: the question itself is deliberately NOT suggested as a memory.
   // Past readings already carry their questions into ranked retrieval, so a
   // separate "you asked about" entry only clutters review without adding
-  // anything the reader can use.
+  // anything the reader can use. The user's own WORDS are different: the
+  // situation in their terms is the one thing the cards can't supply, and
+  // without it the reader never accumulates a picture of their life — so
+  // the first substantive thing they said becomes a suggestion, still
+  // unconfirmed until they keep it.
+  const distilledLine = distilled?.trim() || null;
+  const said = userTexts.map((text) => text.trim()).find((text) => text.length >= 12);
+  if (distilledLine || said) {
+    const excerpt = said && said.length > 180 ? `${said.slice(0, 177).trimEnd()}…` : said;
+    suggestions.push({
+      text: distilledLine ?? `You shared: “${excerpt}”`,
+      kind: 'concern',
+      timeframe: 'current',
+      status: 'suggested',
+      source: `you shared in ${reading.spreadName}`,
+      confidence: 'low',
+    });
+  }
   // Major Arcana cards carry the reading's themes; suggest the first as a
   // theme to watch, framed as a suggestion from the cards — never as
   // something that happened in the reader's life.

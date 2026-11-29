@@ -12,7 +12,7 @@ const preview = spread.positions.map(({ position, label, meaning }, index) => ({
   cardId: cards[index], position, positionLabel: label, positionMeaning: meaning, reversed: false,
 }));
 
-export default function LandingPage({ onStart, onSetup }: { onStart: () => void; onSetup: () => void }) {
+export default function LandingPage({ onSetup }: { onSetup: () => void }) {
   const statement = useRef<HTMLElement>(null);
 
   // The word-highlight moment is bundled (dev servers refuse source imports
@@ -53,10 +53,9 @@ export default function LandingPage({ onStart, onSetup }: { onStart: () => void;
                 <div className="welcome-intro">
                   <p>Personal tarot guidance for moms and homemakers, without the cost of booking a private reading. Start with a 1-, 3-, or 5-card spread.</p>
                   <div className="welcome-actions">
-                    <button className="primary" onClick={onStart}>Start a reading</button>
-                    <button className="ghost" onClick={onSetup}>Set up my reader</button>
+                    <button className="primary" onClick={onSetup}>Set up my reader</button>
                   </div>
-                  <p className="small muted">You can start without a profile.</p>
+                  <p className="small muted">Your reader is personal from the first spread — it starts by learning a little about you.</p>
                   <p className="small"><a href="#welcome-context-heading">See how it works ↓</a></p>
                 </div>
               </div>
@@ -73,7 +72,7 @@ export default function LandingPage({ onStart, onSetup }: { onStart: () => void;
           <div className="wrap welcome-wrap">
             <h2 id="welcome-context-heading">Guidance for your situation</h2>
             <p className="mo-wh__text">Ask what’s on your mind. After your reading, share as much as you like and get <strong>personal guidance</strong> for the cards you already drew.</p>
-            <button className="primary welcome-close" onClick={onStart}>Start a reading</button>
+            <button className="primary welcome-close" onClick={onSetup}>Set up my reader</button>
           </div>
         </section>
       </main>

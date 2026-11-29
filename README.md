@@ -23,7 +23,11 @@ base and documentation alongside it. Clone it, install, and run it — see
 - **A conversational reader** (The Familiar by default, switchable to The
   Mystic or The Interpreter) that asks open questions instead of making
   predictions, and weaves cards, positions, and your past readings into one
-  story.
+  story. It talks from the reader-craft knowledge (flows, weaving, handling
+  your own interpretations) rather than a fixed script. When another spread
+  would serve better, it recommends exactly one — tap **Start this spread**
+  to open it at the table. When a card frightens, confuses, or needs
+  grounding, it can pull a real clarifier card onto the table and read it.
 - **Life Memory** — people, relationships, goals, concerns, and events, kept
   distinct as current or past. Suggested memories stay unconfirmed until you
   keep, edit, hide, or dismiss them.
@@ -132,9 +136,12 @@ npm run typecheck
 
 Readings are API-led (owner decision 2026-11-25): with Gemini connected, the
 model writes each reading grounded strictly in the bundled knowledge base
-(synthesized from the owner's tarot library) plus the current reading and
+(synthesized from the owner's tarot library, including the reader-craft
+guidance for how the reader talks) plus the current reading and
 recent messages — and it must never name, cite, or quote any books or
-authors. To connect, open **Connect Gemini** on the Reading Table while
+authors. The model can also recommend one spread per conversation and pull
+one clarifier card per reply; both arrive machine-readably
+(`suggestedSpread`, `pulledCard`) so the chat can act on them. To connect, open **Connect Gemini** on the Reading Table while
 using the local dev or preview server. The dialog checks the key with Google
 and the server holds it in memory until restart. Set `GEMINI_API_KEY` in the
 server environment if you prefer a preconfigured key (`export` it before

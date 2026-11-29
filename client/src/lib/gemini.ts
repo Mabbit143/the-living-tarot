@@ -1,6 +1,17 @@
+import { getCard, getSpread } from './knowledge';
 import { personalAssociation } from './readingContext';
 import { memoryCandidates, rankCandidates } from './relevance';
 import type { ChatMessage, Db, Reading, VoiceId } from './types';
+
+export interface GeminiReply {
+  text: string;
+  /** A catalog spread the reader recommended, validated against the local
+   * catalog. Set only when the reply carries a usable suggestion. */
+  suggestedSpread?: string;
+  /** A clarifier card the reader pulled, drawn server-side. The caller lays
+   * it on the table and asks for its interpretation. */
+  pulledCard?: { id: string; reversed: boolean; reason: string };
+}
 
 // Same-origin dev server by default; set VITE_TAROT_API_URL to point at the
 // hosted proxy (no trailing slash) for builds that have no local server.
@@ -36,7 +47,8 @@ export async function requestGeminiReply(
   mode: 'reading' | 'follow-up',
   message: string | undefined,
   signal: AbortSignal,
-): Promise<string> {
+  options?: { clarifier?: { id: string; reversed: boolean; reason: string } },
+): Promise<GeminiReply> {
   const context = [reading.question, message].filter(Boolean).join(' ');
   // The kernel decides what the model gets told: ranked by topic overlap,
   // recency, and confirmation status — the same ordering the local reader
@@ -50,6 +62,9 @@ export async function requestGeminiReply(
     : [];
   const chat = messages.filter((turn) => turn.role === 'user' || turn.gemini === 'current-reading'
     || (db.geminiSavedContext && turn.gemini === 'with-saved-context'));
+  // Cards past the spread's own positions are clarifiers pulled mid-chat:
+  // they travel with their own label and reason.
+  const spreadSize = getSpread(reading.spreadName)?.cards ?? reading.cards.length;
   const response = await fetch(readingEndpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -59,12 +74,15 @@ export async function requestGeminiReply(
       voice,
       spread: reading.spreadName,
       question: reading.question.slice(0, 2500),
-      cards: reading.cards.map((card) => ({
+      allowReversals: db.allowReversals ?? true,
+      cards: reading.cards.map((card, index) => ({
         id: card.cardId,
         position: card.position,
         reversed: card.reversed,
         association: db.geminiSavedContext ? personalAssociation(db.lexicon[card.cardId])?.slice(0, 800) : undefined,
+        ...(index >= spreadSize ? { label: card.positionLabel, meaning: card.positionMeaning } : {}),
       })),
+      ...(options?.clarifier ? { clarifier: options.clarifier } : {}),
       chat: chat.slice(-6).map(({ role, text }) => ({ role, text: text.slice(0, 2400) })),
       message: message?.slice(0, 2500),
       memories,
@@ -72,11 +90,64 @@ export async function requestGeminiReply(
       mediumName: db.geminiSavedContext ? db.profile?.readerName?.trim() || undefined : undefined,
     }),
   });
-  if (response.headers.get('content-type')?.includes('application/json')) {
-    const data = await response.json();
-    if (!response.ok) throw new Error(typeof data.error === 'string' ? data.error : 'Gemini reader unavailable.');
-    if (typeof data.text !== 'string' || !data.text.trim()) throw new Error('Gemini returned an empty reading.');
-    return data.text;
+  if (!response.ok) {
+    let message = 'Gemini reader unavailable.';
+    if (response.headers.get('content-type')?.includes('application/json')) {
+      const data = await response.json();
+      if (typeof data.error === 'string') message = data.error;
+    }
+    const error = new Error(message) as Error & { status: number };
+    error.status = response.status;
+    throw error;
   }
-  throw new Error('Gemini reader unavailable.');
+  if (!response.headers.get('content-type')?.includes('application/json')) {
+    throw new Error('Gemini reader unavailable.');
+  }
+  const data = await response.json();
+  if (typeof data.text !== 'string' || !data.text.trim()) throw new Error('Gemini returned an empty reading.');
+  const suggested = typeof data.suggestedSpread === 'string' ? data.suggestedSpread.trim() : '';
+  const pull = data.pulledCard;
+  const reason = pull && typeof pull === 'object' && typeof pull.reason === 'string' ? pull.reason.trim().slice(0, 240) : '';
+  const pulledCard = pull && typeof pull === 'object' && typeof pull.id === 'string' && getCard(pull.id) && reason
+    ? { id: pull.id, reversed: pull.reversed === true, reason }
+    : undefined;
+  return {
+    text: data.text,
+    suggestedSpread: suggested && getSpread(suggested) ? suggested : undefined,
+    ...(pulledCard ? { pulledCard } : {}),
+  };
+}
+
+/** Ask the model to distill the querent's own words into one plain-words
+ * memory line. Best-effort by design: anything off (no key, offline, bad
+ * shape, aborted) resolves null and the caller keeps the verbatim quote. */
+export async function requestMemoryDistill(
+  reading: Reading,
+  db: Db,
+  messages: ChatMessage[],
+  signal: AbortSignal,
+): Promise<string | null> {
+  try {
+    const chat = messages.filter((turn) => turn.role === 'user')
+      .slice(-8)
+      .map(({ text }) => ({ role: 'user', text: text.slice(0, 800) }));
+    if (chat.length === 0) return null;
+    const response = await fetch(readingEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal,
+      body: JSON.stringify({
+        mode: 'distill',
+        voice: db.profile?.preferredVoice ?? 'familiar',
+        question: reading.question.slice(0, 500),
+        chat,
+      }),
+    });
+    if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) return null;
+    const data = await response.json();
+    if (typeof data.text !== 'string' || !data.text.trim()) return null;
+    return data.text.trim().slice(0, 140);
+  } catch {
+    return null;
+  }
 }

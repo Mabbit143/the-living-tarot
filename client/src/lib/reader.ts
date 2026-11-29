@@ -349,9 +349,9 @@ export function conversationOpening(question: string, voice: VoiceId): string {
     return cold[voice];
   }
   const openings: Record<VoiceId, string> = {
-    familiar: `Let’s look at “${topic}” together. In your own words, what’s the hardest part of it right now?`,
-    mystic: `Let’s hold “${topic}” in mind. What feeling or image comes up when you sit with it?`,
-    interpreter: `You brought “${topic}” to this spread. What’s the one detail I most need to put the cards in context?`,
+    familiar: 'In your own words, what’s the hardest part of it right now?',
+    mystic: 'When you sit with this, what feeling or image comes up?',
+    interpreter: 'What’s the one detail I most need to put the cards in context?',
   };
   return openings[voice];
 }

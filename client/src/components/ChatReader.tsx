@@ -1,16 +1,19 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import GeminiSettings from './GeminiSettings';
 import ReadingInterpretation from './ReadingInterpretation';
+import RichText from './RichText';
 import SpreadCards from './SpreadCards';
 import { readingDeck } from '../lib/decks';
-import { requestGeminiReply } from '../lib/gemini';
+import { geminiConfigured, requestGeminiReply, requestMemoryDistill } from '../lib/gemini';
 import { getCard, getSpread, readerDisplayName } from '../lib/knowledge';
+import type { GeminiReply } from '../lib/gemini';
 import {
   conversationOpening,
   detectRememberRequest,
   requestsInterpretation,
 } from '../lib/reader';
 import { suggestMemories } from '../lib/memory';
-import type { ChatMessage, Db, Reading, VoiceId } from '../lib/types';
+import type { ChatMessage, Db, DrawnCard, Reading, VoiceId } from '../lib/types';
 import { newId, nowIso } from '../lib/types';
 
 interface Props {
@@ -22,13 +25,43 @@ interface Props {
   onSetupReader?: () => void;
 }
 
+/** Lay a pulled clarifier on the table. Idempotent by card: a re-commit of
+ * the same pull never duplicates the card. */
+function withPulledCard(d: Db, readingId: string, pull: { id: string; reversed: boolean; reason: string }): Db {
+  const current = d.readings.find((r) => r.id === readingId);
+  if (!current || current.cards.some((c) => c.cardId === pull.id)) return d;
+  const drawn: DrawnCard = {
+    cardId: pull.id,
+    reversed: pull.reversed,
+    position: current.cards.reduce((m, c) => Math.max(m, c.position), 0) + 1,
+    positionLabel: 'Clarifier',
+    positionMeaning: pull.reason,
+  };
+  return {
+    ...d,
+    readings: d.readings.map((r) => (r.id === readingId ? { ...r, cards: [...r.cards, drawn] } : r)),
+  };
+}
+
+function StartSpreadButton({ name, disabled, onStart }: { name: string; disabled: boolean; onStart: (name: string) => void }) {
+  return (
+    <div className="row" style={{ marginTop: '0.4rem' }}>
+      <button className="primary" disabled={disabled} onClick={() => onStart(name)}>
+        Start this spread: {name}
+      </button>
+    </div>
+  );
+}
+
 export default function ChatReader({ reading, db, updateDb, onDone, onBack, onSetupReader }: Props) {
   const spread = getSpread(reading.spreadName);
   const [voice, setVoice] = useState<VoiceId>(db.profile?.preferredVoice ?? 'familiar');
   const [input, setInput] = useState('');
   const [rememberText, setRememberText] = useState<Record<string, string>>({});
+  const inputRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);
   const [readerNotice, setReaderNotice] = useState('');
+  const [needsKey, setNeedsKey] = useState(false);
   const activeRequest = useRef<AbortController | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const interpretationHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -53,14 +86,29 @@ export default function ChatReader({ reading, db, updateDb, onDone, onBack, onSe
   const readOnOpen = reading.firstStep ? reading.firstStep === 'read' : !reading.question.trim();
   const canSkipToReading = Boolean(!delivered && spread && messages.length > 0);
   const hasReply = Boolean(input.trim());
-  const suggestions = delivered ? suggestMemories(reading) : [];
+  const userTexts = messages.filter((m) => m.role === 'user').map((m) => m.text);
+  // Best-effort distillation: once the reading lands, the model turns the
+  // querent's own words into one clean memory line. Until (or unless) it
+  // arrives, suggestions keep the verbatim quote.
+  const [distilledMemory, setDistilledMemory] = useState<string | null>(null);
+  const distillTried = useRef(false);
+  useEffect(() => {
+    if (!delivered || distillTried.current || userTexts.length === 0) return;
+    distillTried.current = true;
+    const controller = new AbortController();
+    void requestMemoryDistill(reading, db, messages, controller.signal).then((line) => {
+      if (line) setDistilledMemory(line);
+    });
+    return () => controller.abort();
+  }, [delivered]);
+  const suggestions = delivered ? suggestMemories(reading, userTexts, distilledMemory ?? undefined) : [];
   const newSuggestionCount = suggestions.filter(
     (suggestion) => !db.memories.some((memory) => memory.text === suggestion.text),
   ).length;
 
-  function messagesForReply(text: string, userText?: string, gemini?: ChatMessage['gemini']): ChatMessage[] {
+  function messagesForReply(text: string, userText?: string, gemini?: ChatMessage['gemini'], suggestedSpread?: string): ChatMessage[] {
     const fields = { readingId: reading.id, at: nowIso() };
-    const reply: ChatMessage = { ...fields, id: newId(), role: 'reader', text, gemini };
+    const reply: ChatMessage = { ...fields, id: newId(), role: 'reader', text, gemini, suggestedSpread };
     return userText
       ? [{ ...fields, id: newId(), role: 'user', text: userText }, reply]
       : [reply];
@@ -71,8 +119,9 @@ export default function ChatReader({ reading, db, updateDb, onDone, onBack, onSe
     userText?: string,
     interpretation?: string,
     gemini?: ChatMessage['gemini'],
+    suggestedSpread?: string,
   ) {
-    const turn = messagesForReply(text, userText, gemini);
+    const turn = messagesForReply(text, userText, gemini, suggestedSpread);
     updateDb((d) => ({
       ...d,
       chat: [...d.chat, ...turn],
@@ -84,23 +133,72 @@ export default function ChatReader({ reading, db, updateDb, onDone, onBack, onSe
 
   async function respond(mode: 'reading' | 'follow-up', userText?: string) {
     if (activeRequest.current) return;
-    const write = (text: string, gemini?: ChatMessage['gemini']) =>
-      reply(text, userText, mode === 'reading' ? text : undefined, gemini);
+    const write = (text: string, suggestedSpread: string | undefined, gemini?: ChatMessage['gemini']) =>
+      reply(text, userText, mode === 'reading' ? text : undefined, gemini, suggestedSpread);
 
     const controller = new AbortController();
     activeRequest.current = controller;
     setReaderNotice('');
     setLoading(true);
+    // A clarifier pull lays a real card on the table, then asks the reader
+    // to interpret it — the same two-call rhythm as a talk-first answer.
+    // Returns false when the request was aborted midway.
+    async function interpretPull(
+      baseMessages: ChatMessage[],
+      pull: NonNullable<GeminiReply['pulledCard']>,
+      gemini: ChatMessage['gemini'],
+    ): Promise<boolean> {
+      const interp = await requestGeminiReply(reading, db, voice, baseMessages, 'follow-up',
+        `Interpret the clarifier for: ${pull.reason}`, controller.signal, { clarifier: pull });
+      if (controller.signal.aborted) return false;
+      reply(interp.text, undefined, undefined, gemini, interp.suggestedSpread);
+      return true;
+    }
     try {
-      const text = await requestGeminiReply(reading, db, voice, messages, mode, userText, controller.signal);
-      if (!controller.signal.aborted) {
-        write(text, db.geminiSavedContext ? 'with-saved-context' : 'current-reading');
+      // A talk-first answer earns a reply in the chat first, so the reader
+      // talks back instead of silently dealing the reading it shaped.
+      if (mode === 'reading' && userText) {
+        const gemini = db.geminiSavedContext ? 'with-saved-context' : 'current-reading';
+        const chatReply = await requestGeminiReply(reading, db, voice, messages, 'follow-up', userText, controller.signal);
+        if (controller.signal.aborted) return;
+        const firstTurn = messagesForReply(chatReply.text, userText, gemini, chatReply.suggestedSpread);
+        const readingReply = await requestGeminiReply(reading, db, voice, [...messages, ...firstTurn], 'reading', userText, controller.signal);
+        if (controller.signal.aborted) return;
+        const readingTurn = messagesForReply(readingReply.text, undefined, gemini, readingReply.suggestedSpread ?? chatReply.suggestedSpread);
+        const pull = readingReply.pulledCard ?? chatReply.pulledCard;
+        if (pull && getCard(pull.id)) {
+          updateDb((d) => withPulledCard({
+            ...d,
+            chat: [...d.chat, ...firstTurn, ...readingTurn],
+            readings: d.readings.map((r) => (r.id === reading.id ? { ...r, interpretation: readingReply.text } : r)),
+          }, reading.id, pull));
+          await interpretPull([...messages, ...firstTurn, ...readingTurn], pull, gemini);
+          return;
+        }
+        updateDb((d) => ({
+          ...d,
+          chat: [...d.chat, ...firstTurn, ...readingTurn],
+          readings: d.readings.map((r) => (r.id === reading.id ? { ...r, interpretation: readingReply.text } : r)),
+        }));
+        return;
       }
+      const followUp = await requestGeminiReply(reading, db, voice, messages, mode, userText, controller.signal);
+      if (controller.signal.aborted) return;
+      const gemini = db.geminiSavedContext ? 'with-saved-context' : 'current-reading';
+      const followPull = followUp.pulledCard;
+      if (followPull && getCard(followPull.id)) {
+        const pullTurn = messagesForReply(followUp.text, userText, gemini, followUp.suggestedSpread);
+        updateDb((d) => withPulledCard({ ...d, chat: [...d.chat, ...pullTurn] }, reading.id, followPull));
+        await interpretPull([...messages, ...pullTurn], followPull, gemini);
+        return;
+      }
+      write(followUp.text, followUp.suggestedSpread, gemini);
     } catch (error) {
       if (!controller.signal.aborted) {
         // No local fallback is offered: readings come from Gemini. Keep the
         // reader's words in the box so nothing they typed is lost.
         if (userText) setInput(userText);
+        if ((error as { status?: number } | null)?.status === 503) setNeedsKey(true);
         setReaderNotice(error instanceof Error ? error.message : 'Gemini is unavailable right now. Try again shortly.');
       }
     } finally {
@@ -136,6 +234,18 @@ export default function ChatReader({ reading, db, updateDb, onDone, onBack, onSe
   }, []);
 
   useEffect(() => () => activeRequest.current?.abort(), []);
+
+  // Surface the connect step where the reading happens: first-timers should
+  // never have to back out to the table to discover it.
+  useEffect(() => {
+    const controller = new AbortController();
+    void geminiConfigured(controller.signal).then((configured) => {
+      if (!configured) setNeedsKey(true);
+    }).catch(() => {
+      // No API route (static build) or unreachable server: no banner.
+    });
+    return () => controller.abort();
+  }, []);
 
   function send() {
     const text = input.trim();
@@ -210,6 +320,17 @@ export default function ChatReader({ reading, db, updateDb, onDone, onBack, onSe
     setRememberText((r) => ({ ...r, [cardId]: '' }));
   }
 
+  /** Seed the reading table with the reader's suggested spread and take the
+   * user there, keeping this reading's question so they can edit it. */
+  function startSuggestedSpread(spreadName: string) {
+    if (!getSpread(spreadName)) return;
+    updateDb((d) => ({
+      ...d,
+      readingSetup: { question: reading.question, spreadName, mode: 'draw', drawn: [], physical: {} },
+    }));
+    onBack();
+  }
+
   const cards = <SpreadCards cards={reading.cards} deck={readingDeck(reading)} />;
 
   return (
@@ -243,7 +364,7 @@ export default function ChatReader({ reading, db, updateDb, onDone, onBack, onSe
         <div className={`reader-columns${delivered ? ' reader-columns--delivered' : ''}`}>
           {delivered && (
             <article className="reader-main-reading">
-              <ReadingInterpretation reading={reading} headingRef={interpretationHeadingRef} onAnswerQuestion={(question) => void respond('follow-up', question)} />
+              <ReadingInterpretation reading={reading} headingRef={interpretationHeadingRef} onAnswerQuestion={() => inputRef.current?.focus()} />
               {reading.personalizedGuidance && !reading.interpretation.includes('A question for your situation') ? (
                 <section className="personalized-guidance" aria-labelledby="personalized-guidance-heading">
                   <h3 id="personalized-guidance-heading" tabIndex={-1} ref={guidanceHeading}>Personalized guidance</h3>
@@ -285,11 +406,23 @@ export default function ChatReader({ reading, db, updateDb, onDone, onBack, onSe
 
             <div className={delivered ? 'reader-support' : undefined}>
               {delivered && <h3>Talk about this reading</h3>}
+              {needsKey && (
+                <div className="banner" role="status">
+                  <strong className="gold">Connect Gemini to get this reading.</strong>
+                  <GeminiSettings db={db} updateDb={updateDb} onConnected={() => {
+                    setNeedsKey(false);
+                    setReaderNotice('');
+                  }} />
+                </div>
+              )}
               <div className="chat" role="log" aria-label="Reading conversation">
                 {conversation.map((m) => (
                   <div key={m.id} className={`chat-msg ${m.role}`}>
                     <strong className="chat-speaker">{m.role === 'reader' ? readerDisplayName(db.profile, voice) : 'You'}</strong>
-                    {m.text}
+                    {m.role === 'reader' ? <RichText text={m.text} /> : m.text}
+                    {m.role === 'reader' && m.suggestedSpread && getSpread(m.suggestedSpread) && (
+                      <StartSpreadButton name={m.suggestedSpread} disabled={loading} onStart={startSuggestedSpread} />
+                    )}
                   </div>
                 ))}
               </div>
@@ -303,6 +436,7 @@ export default function ChatReader({ reading, db, updateDb, onDone, onBack, onSe
               )}
               <div className="chat-input-row">
                 <input
+                  ref={inputRef}
                   value={input}
                   disabled={loading}
                   onChange={(e) => setInput(e.target.value)}

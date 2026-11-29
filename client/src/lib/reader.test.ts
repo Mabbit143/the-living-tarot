@@ -119,10 +119,12 @@ describe('question bridging', () => {
 });
 
 describe('conversationOpening', () => {
-  it('asks an answerable question tied to the topic', () => {
-    const out = conversationOpening('What can I do to make this app be well received', 'familiar');
-    expect(out).toContain('What can I do to make this app be well received');
-    expect(out.trimEnd().endsWith('?')).toBe(true);
+  it('asks an answerable question without echoing the topic back', () => {
+    for (const voice of ['familiar', 'mystic', 'interpreter'] as const) {
+      const out = conversationOpening('What can I do to make this app be well received', voice);
+      expect(out).not.toContain('What can I do to make this app be well received');
+      expect(out.trimEnd().endsWith('?')).toBe(true);
+    }
   });
 
   it('asks for the situation itself when there is no question yet', () => {

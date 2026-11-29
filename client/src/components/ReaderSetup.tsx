@@ -28,6 +28,11 @@ export default function ReaderSetup({ initial, forReading, onSave, onCancel }: P
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const last = step === steps.length - 1;
+  // The setup is the price of admission: a name to be called by and one
+  // honest line about life right now. Everything else stays optional.
+  const stepReady = step === 0 ? profile.name.trim().length > 0
+    : step === 1 ? profile.lifeContext.trim().length > 0
+    : true;
 
   useLayoutEffect(() => {
     const element = dialog.current;
@@ -54,7 +59,7 @@ export default function ReaderSetup({ initial, forReading, onSave, onCancel }: P
       event.preventDefault();
       onCancel();
     }}>
-      <p className="small muted">Step {step + 1} of {steps.length} · Optional</p>
+      <p className="small muted">Step {step + 1} of {steps.length}</p>
       <h2 id="reader-setup-title" ref={heading} tabIndex={-1}>{steps[step]}</h2>
       <form onSubmit={(event) => {
         event.preventDefault();
@@ -64,7 +69,7 @@ export default function ReaderSetup({ initial, forReading, onSave, onCancel }: P
         {step === 0 && (
           <>
             <p>Give your reader a name to use when it speaks to you. You can edit or remove it in Profile.</p>
-            <label htmlFor="setup-name">What should the reader call you?</label>
+            <label htmlFor="setup-name">What should the reader call you? (required)</label>
             <input id="setup-name" autoComplete="given-name" value={profile.name}
               onChange={(event) => setProfile({ ...profile, name: event.target.value })} />
           </>
@@ -72,7 +77,7 @@ export default function ReaderSetup({ initial, forReading, onSave, onCancel }: P
         {step === 1 && (
           <>
             <p>Share anything you’d like the reader to keep in mind when it helps you reflect on a spread.</p>
-            <label htmlFor="setup-context">What’s on your mind lately?</label>
+            <label htmlFor="setup-context">What’s on your mind lately? (one line required — the rest below is optional)</label>
             <textarea id="setup-context" rows={3} value={profile.lifeContext}
               onChange={(event) => setProfile({ ...profile, lifeContext: event.target.value })} />
             <details className="reading-disclosure" open>
@@ -112,8 +117,7 @@ export default function ReaderSetup({ initial, forReading, onSave, onCancel }: P
           </>
         )}
         <div className="row setup-actions">
-          <button type="submit" className="primary">{last ? (forReading ? 'Save and see guidance' : 'Save profile') : 'Continue'}</button>
-          {!last && <button type="button" className="ghost" onClick={() => setStep(step + 1)}>Skip for now</button>}
+          <button type="submit" className="primary" disabled={!stepReady}>{last ? (forReading ? 'Save and see guidance' : 'Save profile') : 'Continue'}</button>
           {step > 0 && <button type="button" className="ghost" onClick={() => setStep(step - 1)}>Back</button>}
           <button type="button" className="ghost" onClick={onCancel}>Cancel setup</button>
         </div>

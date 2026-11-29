@@ -12,6 +12,7 @@ import SymbolJournal from './components/SymbolJournal';
 import { preferredDeck } from './lib/decks';
 import { buildPersonalizedGuidance } from './lib/reader';
 import { emptyDb, store } from './lib/store';
+import { profileLacksContext } from './lib/types';
 import type { Db, Profile } from './lib/types';
 
 type Tab = 'read' | 'lexicon' | 'memories' | 'archive' | 'patterns' | 'journal';
@@ -117,10 +118,7 @@ export default function App() {
             <button className="ghost" onClick={() => setStorageRecovered(false)}>Dismiss</button>
           </div>
         )}
-        <LandingPage onStart={() => {
-          focusReadingTable.current = true;
-          updateDb((d) => ({ ...d, hasStarted: true }));
-        }} onSetup={() => setSetup('landing')} />
+        <LandingPage onSetup={() => setSetup('landing')} />
         {guide}
       </>
     );
@@ -206,7 +204,7 @@ export default function App() {
               setTab('archive');
             }}
             onBack={() => setActiveReadingId(null)}
-            onSetupReader={!db.profile ? () => setSetup('reading') : undefined}
+            onSetupReader={profileLacksContext(db.profile) ? () => setSetup('reading') : undefined}
           />
         ) : (
           <>

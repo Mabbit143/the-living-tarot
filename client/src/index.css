@@ -641,6 +641,18 @@ label {
   font-size: 0.8rem;
 }
 
+.chat-msg p, .chat-msg ol, .chat-msg ul {
+  margin: 0 0 0.6rem;
+}
+
+.chat-msg > :last-child {
+  margin-bottom: 0;
+}
+
+.chat-msg ol, .chat-msg ul {
+  padding-left: 1.3rem;
+}
+
 .chat-input-row {
   display: flex;
   gap: 0.5rem;

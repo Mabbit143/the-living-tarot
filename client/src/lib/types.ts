@@ -18,6 +18,15 @@ export interface Profile {
   createdAt: string;
 }
 
+/** True when the reader knows nothing about the person's life yet — no
+ * profile at all, or one with only a name. Those readings deserve the
+ * "set up my reader" invitation, not just brand-new accounts. */
+export function profileLacksContext(profile: Profile | null | undefined): boolean {
+  if (!profile) return true;
+  const fields = [profile.lifeContext, profile.goals, profile.concerns, profile.people];
+  return !fields.some((field) => (field ?? '').trim()) && (profile.themes ?? []).length === 0;
+}
+
 export interface DrawnCard {
   cardId: string;
   position: number;
@@ -98,6 +107,9 @@ export interface ChatMessage {
   text: string;
   at: string;
   gemini?: 'current-reading' | 'with-saved-context';
+  /** A catalog spread the reader suggested in this message. The chat renders
+   * it as a button that seeds the reading table. */
+  suggestedSpread?: string;
 }
 
 export interface JournalEntry {

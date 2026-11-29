@@ -17,9 +17,14 @@ model gets told either way.
   The key never ships in the app, never crosses to clients.
 - **Prompt enforcement.** Reuse `server/src/gemini-reader.mjs` logic:
   same-origin `readingContext` validation, same grounded system prompt
-  (book-only knowledge, no-cite rule, per-card application, true arc,
-  one personal closing question), same output contract
-  `{ text }` / `{ error }`, same 40KB body cap.
+  (book-only knowledge plus the reader-craft guidance for how the reader
+  talks, no-cite rule, varied card-to-situation transitions, true arc,
+  one personal closing question on readings; follow-ups answer only what
+  was asked), same output contract
+  `{ text, suggestedSpread?, pulledCard? }` / `{ error }`, same 40KB body
+  cap. Requests may carry clarifier extras past the spread's positions and
+  a `clarifier` flag for the interpret-after-pull call; `suggestedSpread`
+  and pulled-card ids are validated against the catalog before responding.
 - **Auth.** Beta: shared secret or allowlist. Release: per-install
   identity with rate limits, so one user cannot spend the key down.
 - **Quotas.** Per-user daily reading cap + global budget alarm. Log counts,
