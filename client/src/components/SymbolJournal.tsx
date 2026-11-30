@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import VoiceInputButton from './VoiceInputButton';
 import { CARDS, getCard } from '../lib/knowledge';
 import type { Db } from '../lib/types';
 import { newId, nowIso } from '../lib/types';
+import { appendTranscript } from '../lib/voiceInput';
 
 interface Props {
   db: Db;
@@ -34,13 +36,19 @@ export default function SymbolJournal({ db, updateDb }: Props) {
           A running notebook for symbols, images, and associations — yours, not the book's.
           What keeps catching your eye?
         </p>
-        <textarea
-          aria-label="Symbol journal entry"
-          rows={3}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="A symbol, an image, a line that stayed with you…"
-        />
+        <div className="chat-input-row chat-input-row--top">
+          <textarea
+            aria-label="Symbol journal entry"
+            rows={3}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="A symbol, an image, a line that stayed with you…"
+          />
+          <VoiceInputButton
+            label="Speak a journal entry"
+            onTranscript={(transcript) => setText((prev) => appendTranscript(prev, transcript))}
+          />
+        </div>
         <div className="row" style={{ marginTop: '0.5rem' }}>
           <select value={cardId} onChange={(e) => setCardId(e.target.value)} style={{ flex: 1 }} aria-label="Attach a card">
             <option value="">No card attached</option>

@@ -1,6 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { VOICE_OPTIONS } from './Onboarding';
+import VoiceInputButton from './VoiceInputButton';
 import { nowIso, type Profile } from '../lib/types';
+import { appendTranscript } from '../lib/voiceInput';
 import './welcome.css';
 
 const steps = ['Your name', 'Your context', 'Your reader'] as const;
@@ -70,26 +72,48 @@ export default function ReaderSetup({ initial, forReading, onSave, onCancel }: P
           <>
             <p>Give your reader a name to use when it speaks to you. You can edit or remove it in Profile.</p>
             <label htmlFor="setup-name">What should the reader call you? (required)</label>
-            <input id="setup-name" autoComplete="given-name" value={profile.name}
-              onChange={(event) => setProfile({ ...profile, name: event.target.value })} />
+            <div className="chat-input-row">
+              <input id="setup-name" autoComplete="given-name" value={profile.name}
+                onChange={(event) => setProfile({ ...profile, name: event.target.value })} />
+              <VoiceInputButton
+                label="Speak your name"
+                onTranscript={(text) => setProfile((prev) => ({ ...prev, name: appendTranscript(prev.name, text) }))}
+              />
+            </div>
           </>
         )}
         {step === 1 && (
           <>
             <p>Share anything you’d like the reader to keep in mind when it helps you reflect on a spread.</p>
             <label htmlFor="setup-context">What’s on your mind lately? (one line required — the rest below is optional)</label>
-            <textarea id="setup-context" rows={3} value={profile.lifeContext}
-              onChange={(event) => setProfile({ ...profile, lifeContext: event.target.value })} />
+            <div className="chat-input-row chat-input-row--top">
+              <textarea id="setup-context" rows={3} value={profile.lifeContext}
+                onChange={(event) => setProfile({ ...profile, lifeContext: event.target.value })} />
+              <VoiceInputButton
+                label="Speak what's on your mind"
+                onTranscript={(text) => setProfile((prev) => ({ ...prev, lifeContext: appendTranscript(prev.lifeContext, text) }))}
+              />
+            </div>
             <details className="reading-disclosure" open>
               <summary>Add more context — people, goals, concerns, themes</summary>
               {extraFields.map(({ key, label }) => (
                 <div key={key}>
                   <label htmlFor={`setup-${key}`}>{label}</label>
-                  <input id={`setup-${key}`} value={key === 'themes' ? themes : profile[key]}
-                    onChange={(event) => {
-                      if (key === 'themes') setThemes(event.target.value);
-                      else setProfile({ ...profile, [key]: event.target.value });
-                    }} />
+                  <div className="chat-input-row">
+                    <input id={`setup-${key}`} value={key === 'themes' ? themes : profile[key]}
+                      onChange={(event) => {
+                        if (key === 'themes') setThemes(event.target.value);
+                        else setProfile({ ...profile, [key]: event.target.value });
+                      }} />
+                    {key !== 'themes' && (
+                      <VoiceInputButton
+                        label={`Speak — ${label.toLowerCase()}`}
+                        onTranscript={(text) =>
+                          setProfile((prev) => ({ ...prev, [key]: appendTranscript(prev[key], text) }))
+                        }
+                      />
+                    )}
+                  </div>
                 </div>
               ))}
             </details>

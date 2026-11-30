@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import CardFace from './CardFace';
+import VoiceInputButton from './VoiceInputButton';
 import { preferredDeck } from '../lib/decks';
 import { CARDS, arcanaLabel, getCard } from '../lib/knowledge';
 import type { Db, Signifier } from '../lib/types';
 import { nowIso } from '../lib/types';
+import { appendTranscript } from '../lib/voiceInput';
 
 interface Props {
   db: Db;
@@ -216,6 +218,10 @@ export default function Lexicon({ db, updateDb }: Props) {
               }}
               placeholder="Add an association…"
             />
+            <VoiceInputButton
+              label="Speak an association"
+              onTranscript={(text) => setAssocText((prev) => appendTranscript(prev, text))}
+            />
             <button onClick={addAssociation}>Add</button>
           </div>
 
@@ -250,6 +256,10 @@ export default function Lexicon({ db, updateDb }: Props) {
               placeholder="Who or what does this card stand for?"
               aria-label="Who or what does this card stand for?"
               style={{ flex: 1 }}
+            />
+            <VoiceInputButton
+              label="Speak who or what this card stands for"
+              onTranscript={(text) => setSigLabel((prev) => appendTranscript(prev, text))}
             />
             <label style={{ display: 'inline-flex', gap: '0.3rem', margin: 0 }}>
               <input

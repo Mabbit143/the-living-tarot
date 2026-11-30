@@ -2,6 +2,7 @@ import DeckPicker from './DeckPicker';
 import GeminiSettings from './GeminiSettings';
 import PhysicalDeckEntry from './PhysicalDeckEntry';
 import SpreadCards from './SpreadCards';
+import VoiceInputButton from './VoiceInputButton';
 import { preferredDeck } from '../lib/decks';
 import {
   CARDS,
@@ -13,6 +14,7 @@ import {
 import type { CardSelection, Db, DrawnCard, Reading, ReadingSetup } from '../lib/types';
 import { newId, nowIso } from '../lib/types';
 import { deleteReading } from '../lib/store';
+import { appendTranscript } from '../lib/voiceInput';
 
 interface Props {
   db: Db;
@@ -181,12 +183,18 @@ export default function ReadingTable({ db, updateDb, onStartChat, onResumeChat }
 
           <div className="table-question-field">
             <label htmlFor="reading-question">Question or topic (optional)</label>
-            <input
-              id="reading-question"
-              value={question}
-              onChange={(e) => changeSetup({ question: e.target.value })}
-              placeholder="A question, a situation, or just a feeling…"
-            />
+            <div className="chat-input-row">
+              <input
+                id="reading-question"
+                value={question}
+                onChange={(e) => changeSetup({ question: e.target.value })}
+                placeholder="A question, a situation, or just a feeling…"
+              />
+              <VoiceInputButton
+                label="Speak your question"
+                onTranscript={(text) => changeSetup({ question: appendTranscript(question, text) })}
+              />
+            </div>
 
             <label className="row reading-source">
               <input

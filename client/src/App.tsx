@@ -5,6 +5,7 @@ import Lexicon from './components/Lexicon';
 import LandingPage from './components/LandingPage';
 import LifeMemory from './components/LifeMemory';
 import Onboarding from './components/Onboarding';
+import OnboardingConversation from './components/OnboardingConversation';
 import PatternsView from './components/PatternsView';
 import ReadingTable from './components/ReadingTable';
 import ReaderSetup from './components/ReaderSetup';
@@ -100,12 +101,40 @@ export default function App() {
     setSetup(null);
   }
 
-  const guide = setup && (
+  function skipSetup() {
+    // Declined the conversation: straight to a first reading, no profile.
+    // The reader stays honest that it doesn't know them yet, and the
+    // "Set up my reader" invitation is waiting in the reading itself.
+    if (setup === 'landing') focusReadingTable.current = true;
+    updateDb((d) => ({ ...d, hasStarted: true }));
+    setEditingProfile(false);
+    setSetup(null);
+  }
+
+  const guide = setup && setup !== 'landing' && (
     <ReaderSetup initial={db.profile} forReading={setup === 'reading'}
       onSave={saveSetup} onCancel={() => setSetup(null)} />
   );
 
   if (!started) {
+    if (setup === 'landing') {
+      return (
+        <div className="app profile-workspace">
+          <header className="app-header">
+            <h1 className="wordmark">The Living Tarot</h1>
+            <p className="tagline">A reader that remembers you.</p>
+          </header>
+          <main className="workspace-main view-onboarding">
+            <OnboardingConversation
+              initial={db.profile}
+              onSave={saveSetup}
+              onDecline={skipSetup}
+              onCancel={() => setSetup(null)}
+            />
+          </main>
+        </div>
+      );
+    }
     return (
       <>
         {storageRecovered && (

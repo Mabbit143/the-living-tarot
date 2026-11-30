@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import DeckPicker from './DeckPicker';
+import VoiceInputButton from './VoiceInputButton';
 import type { DeckId, Profile, VoiceId } from '../lib/types';
 import { nowIso } from '../lib/types';
+import { appendTranscript } from '../lib/voiceInput';
 
 interface Props {
   initial: Profile;
@@ -49,25 +51,40 @@ export default function Onboarding({ initial, initialDeck, onSave, onCancel }: P
       </p>
 
       <label htmlFor="onboarding-name">What should the reader call you?</label>
-      <input id="onboarding-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" />
+      <div className="chat-input-row">
+        <input id="onboarding-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" />
+        <VoiceInputButton label="Speak your name" onTranscript={(text) => setName((prev) => appendTranscript(prev, text))} />
+      </div>
 
       <label htmlFor="onboarding-life-context">Your life, in your own words</label>
-      <textarea
-        id="onboarding-life-context"
-        rows={4}
-        value={lifeContext}
-        onChange={(e) => setLifeContext(e.target.value)}
-        placeholder="Where you are right now, what matters, what is shifting…"
-      />
+      <div className="chat-input-row chat-input-row--top">
+        <textarea
+          id="onboarding-life-context"
+          rows={4}
+          value={lifeContext}
+          onChange={(e) => setLifeContext(e.target.value)}
+          placeholder="Where you are right now, what matters, what is shifting…"
+        />
+        <VoiceInputButton label="Speak about your life" onTranscript={(text) => setLifeContext((prev) => appendTranscript(prev, text))} />
+      </div>
 
       <label htmlFor="onboarding-people">People who matter right now</label>
-      <input id="onboarding-people" value={people} onChange={(e) => setPeople(e.target.value)} placeholder="Names or roles, separated by commas" />
+      <div className="chat-input-row">
+        <input id="onboarding-people" value={people} onChange={(e) => setPeople(e.target.value)} placeholder="Names or roles, separated by commas" />
+        <VoiceInputButton label="Speak the people who matter" onTranscript={(text) => setPeople((prev) => appendTranscript(prev, text))} />
+      </div>
 
       <label htmlFor="onboarding-goals">Goals you are carrying</label>
-      <input id="onboarding-goals" value={goals} onChange={(e) => setGoals(e.target.value)} placeholder="What you are working toward" />
+      <div className="chat-input-row">
+        <input id="onboarding-goals" value={goals} onChange={(e) => setGoals(e.target.value)} placeholder="What you are working toward" />
+        <VoiceInputButton label="Speak your goals" onTranscript={(text) => setGoals((prev) => appendTranscript(prev, text))} />
+      </div>
 
       <label htmlFor="onboarding-concerns">Concerns on your mind</label>
-      <input id="onboarding-concerns" value={concerns} onChange={(e) => setConcerns(e.target.value)} placeholder="What is weighing on you" />
+      <div className="chat-input-row">
+        <input id="onboarding-concerns" value={concerns} onChange={(e) => setConcerns(e.target.value)} placeholder="What is weighing on you" />
+        <VoiceInputButton label="Speak your concerns" onTranscript={(text) => setConcerns((prev) => appendTranscript(prev, text))} />
+      </div>
 
       <label htmlFor="onboarding-themes">Themes — words that keep coming up for you</label>
       <input id="onboarding-themes" value={themes} onChange={(e) => setThemes(e.target.value)} placeholder="e.g. change, home, work, rest" />

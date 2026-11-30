@@ -656,11 +656,97 @@ label {
 .chat-input-row {
   display: flex;
   gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
 .chat-input-row input {
   flex: 1;
   min-inline-size: 0;
+}
+
+.chat-input-row textarea {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+/* Textarea rows: keep the mic button at the top instead of stretched. */
+.chat-input-row--top {
+  align-items: flex-start;
+}
+
+/* One-tap voice input. Same 44px touch target as every other button. */
+.voice-button {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 0.65rem;
+}
+
+.voice-button--listening {
+  border-color: var(--gold);
+  color: var(--gold-soft);
+  animation: voice-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes voice-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-button--listening {
+    animation: none;
+  }
+}
+
+/* Listening / error note under the input row. */
+.voice-status {
+  flex-basis: 100%;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.voice-status--error {
+  color: var(--cream);
+}
+
+/* Onboarding conversation: one narrow column, readable on a phone. */
+.onboarding-convo {
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.recap-item {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.8rem 0.9rem;
+  margin-bottom: 0.7rem;
+}
+
+.recap-item > :last-child {
+  margin-bottom: 0;
+}
+
+.recap-label {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 0.9rem 0 0.3rem;
+}
+
+.offer-tag {
+  display: inline-block;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.8rem;
+  color: var(--gold-soft);
+  margin-bottom: 0.4rem;
+}
+
+.offer-card h3 {
+  margin-top: 0;
 }
 
 .chip {

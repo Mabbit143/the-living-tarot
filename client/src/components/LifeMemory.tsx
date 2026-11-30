@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import VoiceInputButton from './VoiceInputButton';
 import type { Db, MemoryItem, MemoryKind } from '../lib/types';
 import { newId, nowIso } from '../lib/types';
+import { appendTranscript } from '../lib/voiceInput';
 
 interface Props {
   db: Db;
@@ -68,6 +70,10 @@ export default function LifeMemory({ db, updateDb }: Props) {
             {editingId === m.id ? (
               <span className="chat-input-row">
                 <input value={editText} onChange={(e) => setEditText(e.target.value)} aria-label="Edit memory" />
+                <VoiceInputButton
+                  label="Speak the edited memory"
+                  onTranscript={(text) => setEditText((prev) => appendTranscript(prev, text))}
+                />
                 <button onClick={() => saveEdit(m.id)}>Save</button>
                 <button className="ghost" onClick={() => setEditingId(null)}>
                   Cancel
@@ -139,6 +145,10 @@ export default function LifeMemory({ db, updateDb }: Props) {
               if (e.key === 'Enter') add();
             }}
             placeholder="Something the reader should remember…"
+          />
+          <VoiceInputButton
+            label="Speak a memory"
+            onTranscript={(transcript) => setText((prev) => appendTranscript(prev, transcript))}
           />
           <button className="primary" onClick={add}>
             Add

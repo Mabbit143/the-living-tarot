@@ -3,6 +3,8 @@ import GeminiSettings from './GeminiSettings';
 import ReadingInterpretation from './ReadingInterpretation';
 import RichText from './RichText';
 import SpreadCards from './SpreadCards';
+import VoiceInputButton from './VoiceInputButton';
+import { appendTranscript } from '../lib/voiceInput';
 import { readingDeck } from '../lib/decks';
 import { geminiConfigured, requestGeminiReply, requestMemoryDistill } from '../lib/gemini';
 import { getCard, getSpread, readerDisplayName } from '../lib/knowledge';
@@ -446,6 +448,10 @@ export default function ChatReader({ reading, db, updateDb, onDone, onBack, onSe
                   placeholder="Talk to the reader…"
                   aria-label="Talk to the reader"
                 />
+                <VoiceInputButton
+                  onTranscript={(text) => setInput((prev) => appendTranscript(prev, text))}
+                  disabled={loading}
+                />
                 <button className={!canSkipToReading || hasReply ? 'primary' : 'ghost'} onClick={send} disabled={loading || !hasReply}>
                   Send
                 </button>
@@ -485,6 +491,15 @@ export default function ChatReader({ reading, db, updateDb, onDone, onBack, onSe
                       setRememberText((r) => ({ ...r, [d.cardId]: e.target.value }))
                     }
                     placeholder={`What does ${card?.name} mean to you?`}
+                  />
+                  <VoiceInputButton
+                    label={`Speak what ${card?.name} means to you`}
+                    onTranscript={(text) =>
+                      setRememberText((r) => ({
+                        ...r,
+                        [d.cardId]: appendTranscript(r[d.cardId] ?? '', text),
+                      }))
+                    }
                   />
                   <button onClick={() => rememberMeaning(d.cardId)}>Remember</button>
                 </div>

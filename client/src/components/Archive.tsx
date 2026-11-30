@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import ReadingInterpretation from './ReadingInterpretation';
 import SpreadCards from './SpreadCards';
+import VoiceInputButton from './VoiceInputButton';
 import { DECKS, readingDeck } from '../lib/decks';
 import { getCard } from '../lib/knowledge';
 import {
@@ -10,6 +11,7 @@ import {
 } from '../lib/export';
 import type { Db } from '../lib/types';
 import { nowIso } from '../lib/types';
+import { appendTranscript } from '../lib/voiceInput';
 
 interface Props {
   db: Db;
@@ -180,6 +182,10 @@ export default function Archive({ db, updateDb }: Props) {
                     if (e.key === 'Enter') addReflection();
                   }}
                   placeholder="What actually happened since this reading?"
+                />
+                <VoiceInputButton
+                  label="Speak what actually happened"
+                  onTranscript={(text) => setDraft(r.id, appendTranscript(draft, text))}
                 />
                 <button
                   onClick={addReflection}
