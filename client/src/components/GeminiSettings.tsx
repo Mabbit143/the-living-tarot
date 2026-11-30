@@ -15,6 +15,10 @@ export default function GeminiSettings({ db, updateDb, onConnected }: Props) {
   const [connecting, setConnecting] = useState(false);
   const [error, setError] = useState('');
 
+  // Hosted proxy builds (VITE_TAROT_API_URL set) are server-managed: the
+  // Gemini key lives on the proxy, so there is no key to change here.
+  const hostedProxy = Boolean((import.meta.env.VITE_TAROT_API_URL as string | undefined ?? '').trim());
+
   useEffect(() => {
     const controller = new AbortController();
     void geminiConfigured(controller.signal).then(setConfigured).catch(() => {
@@ -52,7 +56,7 @@ export default function GeminiSettings({ db, updateDb, onConnected }: Props) {
             Connect Gemini
           </button>
         )}
-        {configured && (
+        {configured && !hostedProxy && (
           <button className="ghost" onClick={() => dialog.current?.showModal()}>
             Change Gemini key
           </button>

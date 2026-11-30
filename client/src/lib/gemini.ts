@@ -19,8 +19,14 @@ const apiBase = (import.meta.env.VITE_TAROT_API_URL as string | undefined ?? '')
 const keyEndpoint = `${apiBase}/api/reader/gemini-key`;
 const readingEndpoint = `${apiBase}/api/reader/gemini`;
 
+// Closed-test builds bake the proxy's shared secret in at build time
+// (VITE_TAROT_PROXY_SECRET). The secret is the beta auth mechanism from
+// P1-4; release builds move to per-install identity instead.
+const proxySecret = (import.meta.env.VITE_TAROT_PROXY_SECRET as string | undefined ?? '').trim();
+const proxyAuthHeaders: Record<string, string> = proxySecret ? { Authorization: `Bearer ${proxySecret}` } : {};
+
 export async function geminiConfigured(signal?: AbortSignal): Promise<boolean> {
-  const response = await fetch(keyEndpoint, { signal, cache: 'no-store' });
+  const response = await fetch(keyEndpoint, { signal, cache: 'no-store', headers: proxyAuthHeaders });
   if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) return false;
   return (await response.json()).configured === true;
 }
@@ -28,7 +34,7 @@ export async function geminiConfigured(signal?: AbortSignal): Promise<boolean> {
 export async function connectGemini(key: string): Promise<void> {
   const response = await fetch(keyEndpoint, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...proxyAuthHeaders },
     body: JSON.stringify({ key }),
   });
   if (response.headers.get('content-type')?.includes('application/json')) {
@@ -67,7 +73,7 @@ export async function requestGeminiReply(
   const spreadSize = getSpread(reading.spreadName)?.cards ?? reading.cards.length;
   const response = await fetch(readingEndpoint, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...proxyAuthHeaders },
     signal,
     body: JSON.stringify({
       mode,
@@ -134,7 +140,7 @@ export async function requestMemoryDistill(
     if (chat.length === 0) return null;
     const response = await fetch(readingEndpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...proxyAuthHeaders },
       signal,
       body: JSON.stringify({
         mode: 'distill',

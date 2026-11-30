@@ -1,0 +1,1 @@
+{"$schema":"https://openapi.vercel.sh/vercel.json","functions":{"api/reader/gemini-key.js":{"maxDuration":10},"api/reader/gemini.js":{"maxDuration":10}}}
