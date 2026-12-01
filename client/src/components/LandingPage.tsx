@@ -12,8 +12,18 @@ const preview = spread.positions.map(({ position, label, meaning }, index) => ({
   cardId: cards[index], position, positionLabel: label, positionMeaning: meaning, reversed: false,
 }));
 
-export default function LandingPage({ onSetup }: { onSetup: () => void }) {
+export default function LandingPage(
+  { onSetup, treeOffer = false, onTreeFile, onDismissTreeOffer, treeFileError }: {
+    onSetup: () => void;
+    /** True on a fresh start with no tree yet: offer a tree file. */
+    treeOffer?: boolean;
+    onTreeFile?: (file: File) => void;
+    onDismissTreeOffer?: () => void;
+    treeFileError?: string | null;
+  },
+) {
   const statement = useRef<HTMLElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
 
   // The word-highlight moment is bundled (dev servers refuse source imports
   // of /public files). If it fails, the statement simply shows in full ink.
@@ -51,10 +61,38 @@ export default function LandingPage({ onSetup }: { onSetup: () => void }) {
               <div className="welcome-copy">
                 <h1 id="welcome-heading">A tarot reader<br /> of your own</h1>
                 <div className="welcome-intro">
-                  <p>Personal tarot guidance for moms and homemakers, without the cost of booking a private reading. Start with a 1-, 3-, or 5-card spread.</p>
+                  <p>Personal tarot guidance, without the cost of booking a private reading. Start with a 1-, 3-, or 5-card spread.</p>
                   <div className="welcome-actions">
                     <button className="primary" onClick={onSetup}>Set up my reader</button>
                   </div>
+                  {treeOffer && (
+                    <div className="recap-item" style={{ marginTop: '1rem' }}>
+                      <h3 style={{ marginTop: 0 }}>Bring your people with you</h3>
+                      <p className="small muted">
+                        If you already have a relationships file — a JSON file with your people
+                        and moments in it — choose it here. Nothing is bundled in the app: the
+                        file comes from you, and nothing saves until you check every line and confirm.
+                      </p>
+                      <input
+                        ref={fileInput}
+                        type="file"
+                        accept=".json,application/json"
+                        hidden
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          e.target.value = '';
+                          if (file) onTreeFile?.(file);
+                        }}
+                      />
+                      <div className="row">
+                        <button className="primary" onClick={() => fileInput.current?.click()}>Choose a relationships file</button>
+                        <button className="ghost" onClick={onDismissTreeOffer}>Not now</button>
+                      </div>
+                      {treeFileError && (
+                        <p className="small" role="alert" style={{ marginTop: '0.5rem' }}>{treeFileError}</p>
+                      )}
+                    </div>
+                  )}
                   <p className="small muted">Your reader is personal from the first spread — it starts by learning a little about you.</p>
                   <p className="small"><a href="#welcome-context-heading">See how it works ↓</a></p>
                 </div>

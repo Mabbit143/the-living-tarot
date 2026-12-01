@@ -9,6 +9,7 @@
 
 import type { CardSelection, Db, ReadingSetup } from './types';
 import { DB_VERSION, nowIso } from './types';
+import { validateTree } from './relationshipTree';
 
 export interface StoreAdapter {
   load(): Promise<Db>;
@@ -114,7 +115,10 @@ export class LocalStorageStore implements StoreAdapter {
       const readingIds = new Set(parsed.readings.map((reading) => reading.id));
       const chat = parsed.chat.filter((message) => readingIds.has(message.readingId));
       const readingSetup = isReadingSetup(parsed.readingSetup) ? parsed.readingSetup : undefined;
-      return { ...emptyDb(), ...parsed, chat, readingSetup };
+      // A malformed stored tree is dropped, not quarantined with the rest:
+      // the tree is additive, and losing it never loses a reading.
+      const tree = parsed.tree === undefined ? undefined : validateTree(parsed.tree) ?? undefined;
+      return { ...emptyDb(), ...parsed, chat, readingSetup, tree };
     } catch {
       this.quarantine(raw);
       this.recovered = true;

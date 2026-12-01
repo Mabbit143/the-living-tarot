@@ -89,6 +89,50 @@ export interface LexiconEntry {
 export type MemoryKind = 'person' | 'relationship' | 'goal' | 'concern' | 'event';
 export type MemoryStatus = 'confirmed' | 'suggested' | 'hidden';
 
+// --- Relationship tree -----------------------------------------------------
+// People are nodes; memories and readings link to nodes instead of
+// mentioning names in flat text. Nothing about a real person goes in
+// without the user confirming it first — the tree is only ever written
+// from a confirmed proposal (onboarding recap, import review, tree-file load).
+
+export interface TreePerson {
+  id: string;
+  name: string;
+  kind: 'person' | 'dog';
+  /** Who they are to the user, in the user's words. Blank when unknown —
+   * never guessed, never filled with something plausible. */
+  relationship: string;
+  /** Where things stand, in the user's words. */
+  standing: string;
+  /** Cards that stand for them, in the user's words (e.g. "Knight of Cups"). */
+  signifiers: string[];
+  alsoKnownAs: string[];
+  keyFacts: string[];
+  currentThreads: string[];
+}
+
+export interface TreeEdge {
+  from: string;
+  to: string;
+  /** How the two are connected, in the user's words. */
+  label: string;
+}
+
+export interface TreeEvent {
+  id: string;
+  /** Date as stated, e.g. "2026-11-15" or "2026-11-13~14". Blank when unknown. */
+  date: string;
+  text: string;
+  /** Ids of the people involved. */
+  people: string[];
+}
+
+export interface RelationshipTree {
+  people: TreePerson[];
+  edges: TreeEdge[];
+  events: TreeEvent[];
+}
+
 export interface MemoryItem {
   id: string;
   text: string;
@@ -135,6 +179,11 @@ export interface Db {
   memories: MemoryItem[];
   chat: ChatMessage[];
   journal: JournalEntry[];
+  /** Structured relationship tree. Absent until the user confirms one. */
+  tree?: RelationshipTree;
+  /** True once the "bring your people with you" file offer has been shown
+   * and answered (loaded or dismissed), so it never nags. */
+  treeOffered?: boolean;
 }
 
 export function newId(): string {

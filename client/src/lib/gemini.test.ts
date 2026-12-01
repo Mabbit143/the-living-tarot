@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { requestGeminiReply, requestMemoryDistill } from './gemini';
+import { requestGeminiReply, requestImportExtraction, requestMemoryDistill } from './gemini';
+import { emptyTree } from './relationshipTree';
 import { emptyDb } from './store';
 import type { Reading } from './types';
 
@@ -161,5 +162,88 @@ describe('requestMemoryDistill', () => {
   it('returns null on an empty or missing line', async () => {
     stubFetch(200, { text: '   ' });
     await expect(distill([{ role: 'user', text: 'something weighing' }])).resolves.toBeNull();
+  });
+});
+
+describe('requestGeminiReply tree context', () => {
+  function fixtureTree() {
+    const tree = emptyTree('June');
+    tree.people.push({
+      id: 'mara', name: 'Mara', kind: 'person', relationship: 'my sister', standing: 'Going well',
+      signifiers: [], alsoKnownAs: [], keyFacts: [], currentThreads: [],
+    });
+    tree.events.push({ id: 'e1', date: '', text: 'Mara called.', people: ['mara'] });
+    return tree;
+  }
+
+  it('sends the named person’s subgraph ahead of the general memory pile', async () => {
+    const db = {
+      ...emptyDb(),
+      geminiSavedContext: true,
+      tree: fixtureTree(),
+      memories: [{
+        id: 'm1', text: 'A general worry about money.', kind: 'concern' as const,
+        timeframe: 'current' as const, status: 'confirmed' as const, source: 'chat',
+        confidence: 'high' as const, createdAt: '2026-11-29T00:00:00.000Z',
+      }],
+    };
+    stubFetch(200, { text: 'The cards say steady.' });
+    const named = { ...reading, question: 'What about Mara and me?' };
+    await requestGeminiReply(named, db, 'familiar', [], 'reading', 'hi', new AbortController().signal);
+    const memories = sentBody().memories as string[];
+    expect(memories.length).toBeGreaterThan(0);
+    expect(memories[0]).toContain('Mara — my sister');
+  });
+
+  it('sends no tree lines when the question names no one', async () => {
+    const db = { ...emptyDb(), geminiSavedContext: true, tree: fixtureTree() };
+    stubFetch(200, { text: 'The cards say steady.' });
+    await requestGeminiReply(reading, db, 'familiar', [], 'reading', 'hi', new AbortController().signal);
+    expect(sentBody().memories).toEqual([]);
+  });
+});
+
+describe('requestImportExtraction', () => {
+  const extract = (text = 'Kasson is my partner. We made it official on November 30.') =>
+    requestImportExtraction(text, new AbortController().signal);
+
+  it('sends mode extract with the document and returns the validated proposal', async () => {
+    stubFetch(200, {
+      text: JSON.stringify({
+        people: [{ name: 'Kasson', relationship: 'partner', standing: 'Going well', signifiers: [], kind: 'person' }],
+        events: [{ text: 'Made it official.', date: '2026-11-30', people: ['Kasson'] }],
+      }),
+    });
+    await expect(extract()).resolves.toEqual({
+      people: [{ name: 'Kasson', relationship: 'partner', standing: 'Going well', signifiers: [], kind: 'person' }],
+      events: [{ text: 'Made it official.', date: '2026-11-30', people: ['Kasson'] }],
+    });
+    expect(sentBody().mode).toBe('extract');
+    expect(sentBody().voice).toBe('familiar');
+    expect(sentBody().document).toContain('Kasson is my partner.');
+  });
+
+  it('throws a plain-words error on server refusal', async () => {
+    stubFetch(503, { error: 'The reader proxy is not configured.' });
+    const failure = await extract().then(() => null, (error: unknown) => error);
+    expect((failure as Error).message).toBe('The reader proxy is not configured.');
+    expect((failure as { status?: number }).status).toBe(503);
+  });
+
+  it('throws when the reply is not a usable proposal', async () => {
+    stubFetch(200, { text: 'not json at all' });
+    await expect(extract()).rejects.toThrow('couldn’t pull anyone out of that file');
+    stubFetch(200, { text: JSON.stringify({ people: [], events: [] }) });
+    await expect(extract()).rejects.toThrow('couldn’t find any people');
+  });
+
+  it('throws on an empty document without calling the proxy', async () => {
+    const calls: unknown[] = [];
+    globalThis.fetch = ((...args: unknown[]) => {
+      calls.push(args);
+      return Promise.resolve(new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } }));
+    }) as typeof fetch;
+    await expect(requestImportExtraction('   ', new AbortController().signal)).rejects.toThrow('came out empty');
+    expect(calls).toHaveLength(0);
   });
 });

@@ -10,11 +10,20 @@ import PatternsView from './components/PatternsView';
 import ReadingTable from './components/ReadingTable';
 import ReaderSetup from './components/ReaderSetup';
 import SymbolJournal from './components/SymbolJournal';
+import TreeReview from './components/TreeReview';
 import { preferredDeck } from './lib/decks';
 import { buildPersonalizedGuidance } from './lib/reader';
+import {
+  applyConfirmedProposal,
+  emptyTree,
+  mergeTree,
+  treeFileToTree,
+  treeToProposal,
+} from './lib/relationshipTree';
 import { emptyDb, store } from './lib/store';
 import { profileLacksContext } from './lib/types';
-import type { Db, Profile } from './lib/types';
+import type { Db, Profile, RelationshipTree } from './lib/types';
+import type { ImportProposal } from './lib/importFlow';
 
 type Tab = 'read' | 'lexicon' | 'memories' | 'archive' | 'patterns' | 'journal';
 
@@ -38,6 +47,8 @@ export default function App() {
   const [editingProfile, setEditingProfile] = useState(false);
   const [storageRecovered, setStorageRecovered] = useState(false);
   const [setup, setSetup] = useState<'landing' | 'profile' | 'reading' | null>(null);
+  const [treeFileReview, setTreeFileReview] = useState<RelationshipTree | null>(null);
+  const [treeFileError, setTreeFileError] = useState<string | null>(null);
   const mainRef = useRef<HTMLElement>(null);
   const focusReadingTable = useRef(false);
   const started = Boolean(db && (db.hasStarted || db.profile || db.readings.length));
@@ -84,13 +95,15 @@ export default function App() {
     );
   }
 
-  function saveSetup(profile: Profile) {
+  function saveSetup(profile: Profile, tree?: RelationshipTree) {
     if (setup === 'landing') focusReadingTable.current = true;
     const readingId = setup === 'reading' ? activeReading?.id : undefined;
     updateDb((d) => ({
       ...d,
       hasStarted: true,
       profile,
+      // An imported tree saves with the profile — never before, never alone.
+      tree: tree ? mergeTree(d.tree ?? emptyTree(profile.name), tree) : d.tree,
       readings: readingId ? d.readings.map((reading) => (
         reading.id === readingId && reading.interpretation && !reading.personalizedGuidance
           ? { ...reading, personalizedGuidance: buildPersonalizedGuidance(reading, profile, d.lexicon) }
@@ -99,6 +112,40 @@ export default function App() {
     }));
     setEditingProfile(false);
     setSetup(null);
+  }
+
+  async function loadTreeFile(file: File) {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(await file.text());
+    } catch {
+      setTreeFileError('That file isn’t a relationships file I can read — it needs to be a JSON file with your people and moments in it.');
+      return;
+    }
+    const tree = treeFileToTree(parsed, db?.profile?.name);
+    if (!tree) {
+      setTreeFileError('That file doesn’t look like a relationships file I can read — every person needs a name, and every moment needs to name people who are in the file.');
+      return;
+    }
+    setTreeFileError(null);
+    setTreeFileReview(tree);
+  }
+
+  function confirmTreeFileLoad(confirmed: ImportProposal) {
+    if (!treeFileReview) return;
+    // The file's tree loads whole — edges, key facts, threads included —
+    // with the user's review edits applied on top. Nothing saves unconfirmed.
+    updateDb((d) => ({
+      ...d,
+      tree: applyConfirmedProposal(treeFileReview, confirmed),
+      treeOffered: true,
+    }));
+    setTreeFileReview(null);
+  }
+
+  function dismissTreeOffer() {
+    updateDb((d) => ({ ...d, treeOffered: true }));
+    setTreeFileError(null);
   }
 
   function skipSetup() {
@@ -117,6 +164,28 @@ export default function App() {
   );
 
   if (!started) {
+    if (treeFileReview) {
+      return (
+        <div className="app profile-workspace">
+          <header className="app-header">
+            <h1 className="wordmark">The Living Tarot</h1>
+            <p className="tagline">A reader that remembers you.</p>
+          </header>
+          <main className="workspace-main view-onboarding">
+            <div className="card onboarding-convo">
+              <h2>Your tree, from your file</h2>
+              <TreeReview
+                proposal={treeToProposal(treeFileReview)}
+                intro="These people and moments came from the file you chose. Check every line — fix what’s wrong, remove what doesn’t belong — and I’ll save only what you confirm."
+                confirmLabel="That’s right, load my tree"
+                onConfirm={confirmTreeFileLoad}
+                onCancel={() => setTreeFileReview(null)}
+              />
+            </div>
+          </main>
+        </div>
+      );
+    }
     if (setup === 'landing') {
       return (
         <div className="app profile-workspace">
@@ -147,7 +216,13 @@ export default function App() {
             <button className="ghost" onClick={() => setStorageRecovered(false)}>Dismiss</button>
           </div>
         )}
-        <LandingPage onSetup={() => setSetup('landing')} />
+        <LandingPage
+          onSetup={() => setSetup('landing')}
+          treeOffer={!db.tree && !db.treeOffered}
+          onTreeFile={(file) => void loadTreeFile(file)}
+          onDismissTreeOffer={dismissTreeOffer}
+          treeFileError={treeFileError}
+        />
         {guide}
       </>
     );

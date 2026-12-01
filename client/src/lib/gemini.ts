@@ -1,5 +1,7 @@
 import { getCard, getSpread } from './knowledge';
+import { validateImportProposal, type ImportProposal } from './importFlow';
 import { personalAssociation } from './readingContext';
+import { treeContextLines } from './relationshipTree';
 import { memoryCandidates, rankCandidates } from './relevance';
 import type { ChatMessage, Db, Reading, VoiceId } from './types';
 
@@ -59,13 +61,17 @@ export async function requestGeminiReply(
   // The kernel decides what the model gets told: ranked by topic overlap,
   // recency, and confirmation status — the same ordering the local reader
   // itself uses. Confirmed memories sharing at least two topics only.
-  const memories = db.geminiSavedContext
+  // The relationship tree goes first: when the question names someone, their
+  // node, recent events, and past readings travel ahead of the general pile.
+  const rankedMemories = db.geminiSavedContext
     ? rankCandidates(memoryCandidates(db.memories), { question: context })
       .filter(({ candidate, topics }) => candidate.kind === 'memory' && topics.length >= 2)
       .slice(0, 2)
       .map(({ candidate }) => db.memories.find((m) => m.id === candidate.key)?.text.slice(0, 500))
       .filter((text): text is string => Boolean(text))
     : [];
+  const treeLines = db.geminiSavedContext ? treeContextLines(db.tree, context, db.readings) : [];
+  const memories = [...treeLines, ...rankedMemories].slice(0, 2);
   const chat = messages.filter((turn) => turn.role === 'user' || turn.gemini === 'current-reading'
     || (db.geminiSavedContext && turn.gemini === 'with-saved-context'));
   // Cards past the spread's own positions are clarifiers pulled mid-chat:
@@ -156,4 +162,61 @@ export async function requestMemoryDistill(
   } catch {
     return null;
   }
+}
+
+/** Extract candidate people and life events from an imported file, through
+ * the same Gemini-via-proxy path as readings — never a tester-supplied key.
+ * Returns only a proposal: the caller shows every row for confirmation and
+ * nothing saves until the user says so. Throws a plain-words error when
+ * the proxy is unreachable, the model answers unusably, or nothing
+ * extractable comes back. */
+export async function requestImportExtraction(
+  documentText: string,
+  signal: AbortSignal,
+): Promise<ImportProposal> {
+  const text = documentText.trim();
+  if (!text) throw new Error('That file came out empty.');
+  let response: Response;
+  try {
+    response = await fetch(readingEndpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...proxyAuthHeaders },
+      signal,
+      body: JSON.stringify({
+        mode: 'extract',
+        voice: 'familiar',
+        document: text.slice(0, 30_000),
+      }),
+    });
+  } catch {
+    throw new Error('I couldn’t reach the reader to look through that file. Try again shortly.');
+  }
+  if (!response.ok) {
+    let message = 'I couldn’t look through that file just now. Try again shortly.';
+    if (response.headers.get('content-type')?.includes('application/json')) {
+      const data = await response.json().catch(() => null);
+      if (data && typeof data.error === 'string' && data.error.trim()) message = data.error;
+    }
+    const error = new Error(message) as Error & { status: number };
+    error.status = response.status;
+    throw error;
+  }
+  if (!response.headers.get('content-type')?.includes('application/json')) {
+    throw new Error('I couldn’t look through that file just now. Try again shortly.');
+  }
+  const data = await response.json();
+  if (typeof data.text !== 'string' || !data.text.trim()) {
+    throw new Error('I couldn’t pull anyone out of that file. Try a different file, or tell me about them in the conversation instead.');
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(data.text);
+  } catch {
+    throw new Error('I couldn’t pull anyone out of that file. Try a different file, or tell me about them in the conversation instead.');
+  }
+  const proposal = validateImportProposal(parsed);
+  if (!proposal) {
+    throw new Error('I couldn’t find any people or moments in that file. Try a different file, or tell me about them in the conversation instead.');
+  }
+  return proposal;
 }

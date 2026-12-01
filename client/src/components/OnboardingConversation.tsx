@@ -6,6 +6,7 @@
 // the offers screen.
 
 import { useState } from 'react';
+import ImportFlow from './ImportFlow';
 import VoiceInputButton from './VoiceInputButton';
 import { VOICE_OPTIONS } from './Onboarding';
 import {
@@ -18,12 +19,15 @@ import {
   type ConversationStep,
   type OnboardingAnswers,
 } from '../lib/onboardingConversation';
+import { mergeTree } from '../lib/relationshipTree';
 import { appendTranscript } from '../lib/voiceInput';
-import { newId, type Profile } from '../lib/types';
+import { newId, type Profile, type RelationshipTree } from '../lib/types';
 
 interface Props {
   initial: Profile | null;
-  onSave: (profile: Profile) => void;
+  /** The confirmed profile, plus the imported tree when the user brought
+   * history in. Both save together, only from the offers screen. */
+  onSave: (profile: Profile, tree?: RelationshipTree) => void;
   /** Skip the conversation entirely — straight to a first reading, no profile. */
   onDecline: () => void;
   /** Leave onboarding without saving anything. */
@@ -73,6 +77,9 @@ export default function OnboardingConversation({ initial, onSave, onDecline, onC
   const [input, setInput] = useState('');
   const [declined, setDeclined] = useState(false);
   const [newPersonName, setNewPersonName] = useState('');
+  // Trees confirmed from imports, merged together, saved with the profile
+  // when the user starts their first reading — never before.
+  const [importedTree, setImportedTree] = useState<RelationshipTree | null>(null);
 
   function goTo(next: ConversationStep | null, extraReaderLines: string[] = []) {
     if (!next) return;
@@ -169,7 +176,11 @@ export default function OnboardingConversation({ initial, onSave, onDecline, onC
   }
 
   function finish() {
-    onSave(buildProfile(answers, initial));
+    onSave(buildProfile(answers, initial), importedTree ?? undefined);
+  }
+
+  function acceptImport(tree: RelationshipTree) {
+    setImportedTree((prev) => (prev ? mergeTree(prev, tree) : tree));
   }
 
   function updatePerson(index: number, patch: Partial<{ name: string; relationship: string }>) {
@@ -423,13 +434,19 @@ export default function OnboardingConversation({ initial, onSave, onDecline, onC
       {step.id === 'offers' && (
         <div>
           <div className="recap-item offer-card">
-            <span className="offer-tag">Coming next</span>
             <h3>Bring history with you</h3>
-            <p className="small muted">
-              If you&rsquo;ve got history somewhere else — old chats with another AI, a journal, a notebook —
-              you&rsquo;ll be able to bring it in and I&rsquo;ll pull out the people and moments. You&rsquo;ll check
-              every one before it goes in. That part isn&rsquo;t built yet.
-            </p>
+            <ImportFlow
+              selfName={answers.name.trim() || initial?.name || 'Mabbit'}
+              onImport={acceptImport}
+            />
+            {importedTree && importedTree.people.length > 1 && (
+              <p className="small muted" style={{ marginTop: '0.6rem' }}>
+                Your tree now holds {importedTree.people.length - 1}{' '}
+                {importedTree.people.length - 1 === 1 ? 'person' : 'people'} and{' '}
+                {importedTree.events.length} {importedTree.events.length === 1 ? 'moment' : 'moments'} —
+                it saves with everything else when you start your first reading.
+              </p>
+            )}
           </div>
           <div className="recap-item offer-card">
             <span className="offer-tag">Coming next</span>

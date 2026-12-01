@@ -58,4 +58,10 @@ describe('OnboardingConversation', () => {
     );
     expect(saved).toBe(0);
   });
+
+  it('no longer tells the user the import is not built yet', () => {
+    expect(ONBOARDING_PROMPTS.offersIntro).not.toContain('isn’t built yet');
+    expect(ONBOARDING_PROMPTS.offersIntro).not.toContain('nothing to do here');
+    expect(ONBOARDING_PROMPTS.offersIntro).toContain('bring it in below');
+  });
 });

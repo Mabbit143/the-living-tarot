@@ -105,7 +105,7 @@ export const ONBOARDING_PROMPTS = {
   decline:
     'No trouble at all. I don\u2019t know you yet, so this first reading will be general — tell me more as we go and it\u2019ll get personal.',
   offersIntro:
-    'That\u2019s everything saved. Two things are coming next, when you\u2019re ready — neither of them is set up yet, so there\u2019s nothing to do here today.',
+    'One more thing, only if you want it — if you’ve got history somewhere else, you can bring it in below, and check every person and moment before anything goes in. Phone hints are still coming later.',
 } as const;
 
 export type RecapItemKind = 'name' | 'person' | 'goingOn' | 'loss' | 'voice';

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { emptyTree } from './relationshipTree';
 import { LocalStorageStore, deleteReading, emptyDb, migrate } from './store';
 import type { Db, Reading } from './types';
 
@@ -131,5 +132,39 @@ describe('deleteReading', () => {
   it('leaves the database untouched for an unknown id', () => {
     const db = dbWithTwoReadings();
     expect(deleteReading(db, 'missing')).toEqual(db);
+  });
+});
+
+describe('LocalStorageStore relationship tree', () => {
+  function fixtureTree() {
+    const tree = emptyTree('June');
+    tree.people.push({
+      id: 'mara', name: 'Mara', kind: 'person', relationship: 'my sister', standing: '',
+      signifiers: [], alsoKnownAs: [], keyFacts: [], currentThreads: [],
+    });
+    tree.events.push({ id: 'e1', date: '', text: 'Mara called.', people: ['mara'] });
+    return tree;
+  }
+
+  it('round-trips a valid tree', async () => {
+    data.clear();
+    const store = new LocalStorageStore(KEY);
+    const db = { ...emptyDb(), tree: fixtureTree() };
+    await store.save(db);
+    const loaded = await store.load();
+    expect(loaded.tree?.people.map((p) => p.id)).toContain('mara');
+    expect(loaded.tree?.events).toHaveLength(1);
+  });
+
+  it('drops a malformed stored tree instead of quarantining the database', async () => {
+    data.clear();
+    const store = new LocalStorageStore(KEY);
+    const bad = { ...emptyDb(), hasStarted: true, tree: { ...fixtureTree(), edges: [{ from: 'mara', to: 'ghost', label: 'x' }] } };
+    data.set(KEY, JSON.stringify(bad));
+    const loaded = await store.load();
+    expect(loaded.tree).toBeUndefined();
+    expect(loaded.hasStarted).toBe(true);
+    expect(store.recoveredFromCorruptStorage()).toBe(false);
+    expect(quarantineKeys()).toHaveLength(0);
   });
 });

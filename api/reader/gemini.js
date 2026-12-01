@@ -69,7 +69,7 @@ Open with the spread as a whole in two or three sentences: the suits and element
 Then read each position as a numbered section like "1. Past — Knight of Cups", in spread order. Under each, two to four short facets, every facet opening with its own bold lead-in like "**Equal footing:** ..." grounded in the supplied meaning and applied to this reader's situation in their words. Never leave a card as book text alone, and never fake a link that is not there: if a card does not speak to what they shared, say what it does say and move on. Never reuse the same transitional phrase from card to card.
 Then write **Putting It Together**: one short paragraph retelling the whole story with their specifics named — people, choices, events from the chat — what the past taught, what is stuck or moving, and what is building.
 Close with one concrete either/or offer marked with a fitting emoji, phrased as a single question they can answer in a sentence or two — a next step, never a generic question.
-For a follow-up, start from the user's latest message: name the specific thing they just said, in their own words, in your first sentence — then apply only the card or cards that bear on exactly that. Never re-cover the whole spread; cards already read stay read unless the user reopens them. If the latest message narrows or changes the question — a choice between options, a new detail, a correction — read the narrowed question, not the original one. Use earlier turns only to resolve references such as “that card.” End with a question only when it genuinely moves the reading forward; a turn may simply land its point. Never open with a greeting once the conversation has started; just answer. Never ask the reader to do the synthesis for you. Keep it short — a few sentences that land the point — then a concrete offer or a single genuine question when either moves things forward. Format the same markdown-lite way: short paragraphs, bold lead-ins where they help, the occasional emoji. Never use headings, tables, blockquotes, links, images, code, or lists in a follow-up.
+For a follow-up, start from the user's latest message: name the specific thing they just said, in their own words, in your first sentence — then apply only the card or cards that bear on exactly that. Never re-cover the whole spread; cards already read stay read unless the user reopens them. If the latest message narrows or changes the question — a choice between options, a new detail, a correction — read the narrowed question, not the original one. Use earlier turns only to resolve references such as “that card.” When the latest message asks a direct question — what step, what should I do, which one, how do I, what does that mean — answer it directly: give one concrete, specific step grounded in the cards drawn and what you know about this reader, plain enough to do today. Never answer a direct question with another question. A closing question is only for turns where the user has not asked a direct question; a turn may simply land its point. Never open with a greeting once the conversation has started; just answer. Never ask the reader to do the synthesis for you. Never write a **Putting It Together** synthesis, or any whole-spread summary, in a follow-up when an earlier turn already gave one — at most one sentence carrying it forward, never a restatement. Keep it short — a few sentences that land the point — then a concrete offer or a single genuine question when either moves things forward. Format the same markdown-lite way: short paragraphs, bold lead-ins where they help, the occasional emoji. Never use headings, tables, blockquotes, links, images, code, or lists in a follow-up.
 When the reader is weighing options, asks for a new spread, or the current spread cannot answer what they are asking, recommend exactly one spread from the supplied catalog: name it in your reply with one sentence on why it fits, and put Suggested spread: <exact spread name> as the very last line of your reply, using the catalog name exactly. The same applies when the conversation narrows onto a specific thread worth opening up — a conflict, a fear, a blocked area, a choice inside the bigger question: treat that as a spread moment too, and prefer the suggestion over another open question when a layout would serve better. Suggest a spread at most once per conversation — if an earlier turn already suggested one, do not repeat it.
 Read the supplied reader-craft the way you read the card meanings: it is your training in how a reader talks. Weave cards into one story instead of listing meanings, combine each card with its position, lead with the querent's own words and associations, and check resonance as you go. Follow the flow for this spread's shape. When the querent offers their own meaning for a card, treat it as a real source, not a guess to be corrected; when nothing lands, don't argue for the cards — ask what feels off, and offer to reframe the question, pull a clarifier, or leave it for now.
 When the querent asks for another card, or when a card frightens, confuses, or needs grounding in a next step, you may pull exactly one clarifier card per reply: say what you are pulling for in your reply, then put Pull a card for: <short reason> as the very last line. Never suggest a spread and pull a card in the same reply. A clarifier answers one question and joins the spread; don't chain pulls unless the querent asks for more.
@@ -78,6 +78,19 @@ When a reader name is supplied, address the reader by it. When a medium name is 
 
 // Distillation is not a reading: one plain-words line of lasting memory.
 const distillInstructions = `You distill a tarot conversation into memory. Given the querent's question and their own words from the chat, write ONE line, at most 140 characters, stating their situation in plain everyday words: what they are weighing, facing, or feeling. Fix typos and grammar silently by understanding what was meant. No tarot jargon, no card names, no advice, no questions, no quotation marks. Return only that line.`;
+
+// Extraction is not a reading either: pull the people and moments out of
+// an imported file so the user can confirm them, one by one, before
+// anything is saved. Never guess: a name, relationship, role, or gender
+// the file does not state stays blank. Unnamed people are still listed
+// when the file says something about them (name ""), so the user can name
+// them. Include small moments as well as big ones. Return ONLY a JSON
+// object, no prose, no fences, no commentary:
+// {"people":[{"name":"","relationship":"","standing":"","signifiers":[],"kind":"person"}],
+//  "events":[{"text":"","date":"","people":["Name"]}]}
+// kind is "person" unless the file plainly says the one named is a dog.
+// date only when the file states one, else "". At most 12 people, 20 events.
+const extractInstructions = `You extract people and life events from a file the querent imported, so they can check each one before it is saved. Return ONLY a JSON object, no prose, no fences, no commentary: {"people":[{"name":"","relationship":"","standing":"","signifiers":[],"kind":"person"}],"events":[{"text":"","date":"","people":["Name"]}]}. For each person the file actually names: name as written; relationship — who they are to the querent, only as the file states it, else ""; standing — where things stand between them, only as the file states it, else ""; signifiers — tarot cards the file says stand for them, else []. kind is "person" unless the file plainly says the one named is a dog. Never guess a name, a relationship, a role, or a gender: anything the file does not state stays "". If the file talks about someone without naming them (for example "my mom"), include them with name "" and the relationship the file states, so the querent can name them. For each event, big or small, that the file states: text in plain words; date only when the file states one, else ""; people — the names of those involved, as written. Never invent people, events, dates, or relationships. Never add tarot meanings, advice, or commentary. At most 12 people and 20 events.`;
 
 function send(res, status, body) {
   // Count-only logging: status codes, never request or response contents.
@@ -102,10 +115,66 @@ function extractSuggestion(text) {
   return { text: text.slice(0, match.index).trimEnd(), suggestedSpread: found };
 }
 
+/** Parse a model's extraction reply into a clean proposal. Fences and
+ * stray prose are stripped; only the JSON object survives, with known
+ * fields kept and counts capped. Anything unparseable or shapeless is
+ * null — the client shows a plain-words failure instead. */
+function parseExtraction(text) {
+  const cleaned = text.replace(/```(?:json)?/gi, '').trim();
+  const start = cleaned.indexOf('{');
+  const end = cleaned.lastIndexOf('}');
+  if (start < 0 || end <= start) return null;
+  let parsed;
+  try {
+    parsed = JSON.parse(cleaned.slice(start, end + 1));
+  } catch {
+    return null;
+  }
+  if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.people) || !Array.isArray(parsed.events)) return null;
+  const people = [];
+  for (const item of parsed.people.slice(0, 12)) {
+    if (!item || typeof item !== 'object') continue;
+    const name = asText(item.name, 120);
+    const relationship = asText(item.relationship, 240);
+    const standing = asText(item.standing, 500);
+    if (!name && !relationship && !standing) continue;
+    people.push({
+      name,
+      relationship,
+      standing,
+      signifiers: Array.isArray(item.signifiers)
+        ? item.signifiers.map((s) => asText(s, 120)).filter(Boolean).slice(0, 4)
+        : [],
+      kind: item.kind === 'dog' ? 'dog' : 'person',
+    });
+  }
+  const events = [];
+  for (const item of parsed.events.slice(0, 20)) {
+    if (!item || typeof item !== 'object') continue;
+    const eventText = asText(item.text, 500);
+    if (!eventText) continue;
+    events.push({
+      text: eventText,
+      date: asText(item.date, 40),
+      people: Array.isArray(item.people)
+        ? item.people.map((n) => asText(n, 120)).filter(Boolean).slice(0, 6)
+        : [],
+    });
+  }
+  if (people.length === 0 && events.length === 0) return null;
+  return { people, events };
+}
+
 function readingContext(body) {
   const spread = spreads.get(body?.spread);
   const voice = Object.hasOwn(voices, body?.voice) ? voices[body.voice] : null;
-  if (!voice || !['reading', 'follow-up', 'distill'].includes(body.mode)) return null;
+  if (!voice || !['reading', 'follow-up', 'distill', 'extract'].includes(body.mode)) return null;
+  // Extraction needs no spread or cards: just the imported document.
+  if (body.mode === 'extract') {
+    const document = asText(body.document, 30_000);
+    if (document.length < 20) return null;
+    return { mode: 'extract', voice, document };
+  }
   // Distillation needs no spread or cards: just the querent's own words.
   if (body.mode === 'distill') {
     const exchange = Array.isArray(body.chat) ? body.chat.flatMap((turn) => {
@@ -366,9 +435,9 @@ async function handler(req, res) {
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
       signal: AbortSignal.timeout(9000),
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: context.mode === 'distill' ? distillInstructions : instructions }] },
+        systemInstruction: { parts: [{ text: context.mode === 'distill' ? distillInstructions : context.mode === 'extract' ? extractInstructions : instructions }] },
         contents: [{ role: 'user', parts: [{ text: JSON.stringify(context) }] }],
-        generationConfig: { maxOutputTokens: context.mode === 'reading' ? 2300 : context.mode === 'distill' ? 150 : 1000 },
+        generationConfig: { maxOutputTokens: context.mode === 'reading' ? 2300 : context.mode === 'distill' ? 150 : context.mode === 'extract' ? 2000 : 1000 },
       }),
     });
     if (!result.ok) {
@@ -385,6 +454,13 @@ async function handler(req, res) {
       const line = text.trim().slice(0, 140);
       if (!line) return send(res, 502, { error: 'Gemini did not return a complete response.' });
       return send(res, 200, { text: line });
+    }
+    // Extraction returns a JSON proposal: validate its shape and hand the
+    // JSON back as text — the client validates it again before showing it.
+    if (context.mode === 'extract') {
+      const proposal = parseExtraction(text);
+      if (!proposal) return send(res, 502, { error: 'Gemini did not return a usable extraction.' });
+      return send(res, 200, { text: JSON.stringify(proposal) });
     }
     // A clarifier pull: draw a card the spread doesn't hold, so the
     // client can lay it on the table and ask for its interpretation.

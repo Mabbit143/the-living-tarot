@@ -287,6 +287,169 @@ describe('readings', () => {
   });
 });
 
+describe('follow-ups', () => {
+  // The real session that prompted these rules: a Three-Card Spread
+  // (Knight of Wands / Magician reversed / The World) closed with a
+  // **Putting It Together** synthesis and a question; the user then asked
+  // "yeah but what step" and got another question back plus the same
+  // synthesis re-printed. The follow-up prompt must now instruct a direct
+  // answer and forbid re-printing the synthesis.
+  const followUpBody = (overrides = {}) => ({
+    mode: 'follow-up',
+    voice: 'familiar',
+    spread: 'Three-Card Spread',
+    question: "Kasson and I can't seem to reach actually comfortable",
+    allowReversals: true,
+    cards: [
+      { id: 'knight-of-wands', position: 1, reversed: false },
+      { id: 'the-magician', position: 2, reversed: true },
+      { id: 'the-world', position: 3, reversed: false },
+    ],
+    chat: [
+      { role: 'user', text: "Kasson and I can't seem to reach actually comfortable" },
+      {
+        role: 'reader',
+        text: '**1. Past — Knight of Wands:** bold start, speed without listening.\n\n'
+          + '**Putting It Together:** the energy that brought you here was bold and passionate, but now things are stuck in scattered efforts.',
+      },
+    ],
+    message: 'yeah but what step',
+    memories: [],
+    ...overrides,
+  });
+
+  it('sends a direct-question follow-up prompt: answer directly, never re-print the synthesis', async () => {
+    const fetchMock = mockGeminiReply('Do this one thing today: sit down and name one small comfort you both want, out loud.');
+    vi.stubGlobal('fetch', fetchMock);
+    const req = mockReq({ headers: authHeaders(), body: followUpBody() });
+    const res = mockRes();
+    await geminiHandler(req, res);
+    expect(res.statusCode).toBe(200);
+    expect(parseBody(res).text).toContain('Do this one thing today');
+
+    const payload = JSON.parse(fetchMock.mock.calls[0][1].body);
+    const systemPrompt = payload.systemInstruction.parts[0].text;
+    // Rule 1: a direct question gets a direct answer, never a counter-question.
+    expect(systemPrompt).toContain('answer it directly');
+    expect(systemPrompt).toContain('Never answer a direct question with another question');
+    // Rule 2: the synthesis already given stays given.
+    expect(systemPrompt).toContain('Never write a **Putting It Together** synthesis');
+    expect(systemPrompt).toContain('at most one sentence carrying it forward');
+    // The model still sees the question and the earlier synthesis in context.
+    const context = JSON.parse(payload.contents[0].parts[0].text);
+    expect(context.mode).toBe('follow-up');
+    expect(context.latestMessage).toBe('yeah but what step');
+    expect(context.chat.some((turn) => turn.text.includes('**Putting It Together:**'))).toBe(true);
+  });
+
+  it('still permits a closing question when the user has not asked a direct question', async () => {
+    const fetchMock = mockGeminiReply('That landing is the point — the speed can rest now.');
+    vi.stubGlobal('fetch', fetchMock);
+    const req = mockReq({
+      headers: authHeaders(),
+      body: followUpBody({ message: 'that landed, thank you' }),
+    });
+    const res = mockRes();
+    await geminiHandler(req, res);
+    expect(res.statusCode).toBe(200);
+    const payload = JSON.parse(fetchMock.mock.calls[0][1].body);
+    const systemPrompt = payload.systemInstruction.parts[0].text;
+    expect(systemPrompt).toContain('A closing question is only for turns where the user has not asked a direct question');
+  });
+
+  it('leaves the initial-reading shape untouched: per-card facets, synthesis, either/or close', async () => {
+    const fetchMock = mockGeminiReply('**Past — The Fool:** a leap.\\n\\n**Putting It Together:** done.');
+    vi.stubGlobal('fetch', fetchMock);
+    const req = mockReq({ headers: authHeaders(), body: validReadingBody() });
+    const res = mockRes();
+    await geminiHandler(req, res);
+    expect(res.statusCode).toBe(200);
+    const payload = JSON.parse(fetchMock.mock.calls[0][1].body);
+    const systemPrompt = payload.systemInstruction.parts[0].text;
+    expect(systemPrompt).toContain('Close with one concrete either/or offer');
+    expect(systemPrompt).toContain('Then write **Putting It Together**');
+  });
+});
+
+describe('extract', () => {
+  const extractBody = (overrides = {}) => ({
+    mode: 'extract',
+    voice: 'familiar',
+    document: 'Kasson is my partner. We made it official on November 30, 2026.',
+    ...overrides,
+  });
+
+  it('returns the validated proposal as JSON text', async () => {
+    const reply = JSON.stringify({
+      people: [{ name: 'Kasson', relationship: 'partner', standing: 'Going well', signifiers: [], kind: 'person' }],
+      events: [{ text: 'Made it official.', date: '2026-11-30', people: ['Kasson'] }],
+    });
+    const fetchMock = mockGeminiReply(reply);
+    vi.stubGlobal('fetch', fetchMock);
+    const req = mockReq({ headers: authHeaders(), body: extractBody() });
+    const res = mockRes();
+    await geminiHandler(req, res);
+    expect(res.statusCode).toBe(200);
+    const data = parseBody(res);
+    expect(JSON.parse(data.text)).toEqual({
+      people: [{ name: 'Kasson', relationship: 'partner', standing: 'Going well', signifiers: [], kind: 'person' }],
+      events: [{ text: 'Made it official.', date: '2026-11-30', people: ['Kasson'] }],
+    });
+    const payload = JSON.parse(fetchMock.mock.calls[0][1].body);
+    expect(payload.systemInstruction.parts[0].text).toContain('Return ONLY a JSON object');
+    expect(payload.systemInstruction.parts[0].text).toContain('Never guess');
+  });
+
+  it('strips fences and drops shapeless rows', async () => {
+    const reply = '```json\n'
+      + JSON.stringify({
+        people: [
+          { name: 'Kasson', relationship: 'partner', standing: '', signifiers: [], kind: 'person' },
+          { name: '', relationship: '', standing: '', signifiers: [], kind: 'person' },
+        ],
+        events: [{ text: '', date: '', people: [] }, { text: 'Made it official.', date: '', people: ['Kasson'] }],
+      })
+      + '\n```';
+    const fetchMock = mockGeminiReply(reply);
+    vi.stubGlobal('fetch', fetchMock);
+    const req = mockReq({ headers: authHeaders(), body: extractBody() });
+    const res = mockRes();
+    await geminiHandler(req, res);
+    expect(res.statusCode).toBe(200);
+    const data = JSON.parse(parseBody(res).text);
+    expect(data.people).toHaveLength(1);
+    expect(data.events).toHaveLength(1);
+  });
+
+  it('returns 502 when the model answers unusable JSON', async () => {
+    const fetchMock = mockGeminiReply('just some prose, no JSON here');
+    vi.stubGlobal('fetch', fetchMock);
+    const req = mockReq({ headers: authHeaders(), body: extractBody() });
+    const res = mockRes();
+    await geminiHandler(req, res);
+    expect(res.statusCode).toBe(502);
+    expect(parseBody(res).error).toContain('usable extraction');
+  });
+
+  it('returns 400 for a missing or tiny document, without calling Gemini', async () => {
+    const fetchMock = vi.fn(async () => {
+      throw new Error('must not be called');
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    for (const body of [
+      extractBody({ document: '' }),
+      extractBody({ document: 'too short' }),
+      { mode: 'extract', voice: 'familiar' },
+    ]) {
+      const req = mockReq({ headers: authHeaders(), body });
+      const res = mockRes();
+      await geminiHandler(req, res);
+      expect(res.statusCode).toBe(400);
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
 describe('quotas', () => {
   it('returns 429 over the daily cap without touching Gemini', async () => {
     process.env.DAILY_READING_CAP = '2';
