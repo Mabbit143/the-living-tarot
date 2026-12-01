@@ -329,9 +329,12 @@ describe('follow-ups', () => {
 
     const payload = JSON.parse(fetchMock.mock.calls[0][1].body);
     const systemPrompt = payload.systemInstruction.parts[0].text;
-    // Rule 1: a direct question gets a direct answer, never a counter-question.
-    expect(systemPrompt).toContain('answer it directly');
+    // Rule 1: a direct question gets a direct answer first, never a counter-question —
+    // and never a spread suggestion instead of the answer.
+    expect(systemPrompt).toContain('answer it first');
     expect(systemPrompt).toContain('Never answer a direct question with another question');
+    expect(systemPrompt).toContain('never answer it with a spread suggestion');
+    expect(systemPrompt).toContain('the suggestion comes after the answer, never instead of it');
     // Rule 2: the synthesis already given stays given.
     expect(systemPrompt).toContain('Never write a **Putting It Together** synthesis');
     expect(systemPrompt).toContain('at most one sentence carrying it forward');
@@ -355,6 +358,60 @@ describe('follow-ups', () => {
     const payload = JSON.parse(fetchMock.mock.calls[0][1].body);
     const systemPrompt = payload.systemInstruction.parts[0].text;
     expect(systemPrompt).toContain('A closing question is only for turns where the user has not asked a direct question');
+  });
+
+  it('answers a direct question with a step BEFORE any spread suggestion — the suggestion never substitutes for the answer', async () => {
+    // The real 04:37 turn: she had asked "yeah but what step" twice and
+    // got a counter-question back, then said "I dont know thats what im
+    // trying to figure out" — and the reader dodged again by suggesting
+    // the Hidden Meaning Reading instead of answering. The prompt must now
+    // order it: step first, spread suggestion only after, never instead.
+    const fetchMock = mockGeminiReply('Do this one thing today: tell Kasson one small comfort you want, out loud, and let that be the whole step.');
+    vi.stubGlobal('fetch', fetchMock);
+    const req = mockReq({
+      headers: authHeaders(),
+      body: followUpBody({
+        message: "I dont know thats what im trying to figure out",
+        chat: [
+          { role: 'user', text: "Kasson and I can't seem to reach actually comfortable" },
+          { role: 'reader', text: '**Putting It Together:** the energy was bold and passionate, but now things are stuck in scattered efforts.' },
+          { role: 'user', text: 'yeah but what step' },
+          { role: 'reader', text: 'What is the one small, deliberate thing you can do today that requires zero striving?' },
+          { role: 'user', text: 'yeah but what step' },
+          { role: 'reader', text: 'What is the one small, deliberate thing you can do today that requires zero striving?' },
+        ],
+      }),
+    });
+    const res = mockRes();
+    await geminiHandler(req, res);
+    expect(res.statusCode).toBe(200);
+    const payload = JSON.parse(fetchMock.mock.calls[0][1].body);
+    const systemPrompt = payload.systemInstruction.parts[0].text;
+    // Ordering: the step comes first; a spread may only follow it.
+    expect(systemPrompt).toContain('answer it first');
+    expect(systemPrompt).toContain('never answer it with a spread suggestion');
+    expect(systemPrompt).toContain('Only after you have given the step may you suggest a follow-up spread');
+    expect(systemPrompt).toContain('the suggestion comes after the answer, never instead of it');
+    // Guard on the spread paragraph itself: a direct question is not a spread moment.
+    expect(systemPrompt).toContain('A spread suggestion is never the answer to a direct question');
+    const context = JSON.parse(payload.contents[0].parts[0].text);
+    expect(context.latestMessage).toBe("I dont know thats what im trying to figure out");
+  });
+
+  it('still permits a spread suggestion when the user asks for a new spread', async () => {
+    const fetchMock = mockGeminiReply("Let's use the Hidden Meaning Reading for this.");
+    vi.stubGlobal('fetch', fetchMock);
+    const req = mockReq({
+      headers: authHeaders(),
+      body: followUpBody({ message: 'can we lay out a spread to look closer at this?' }),
+    });
+    const res = mockRes();
+    await geminiHandler(req, res);
+    expect(res.statusCode).toBe(200);
+    const payload = JSON.parse(fetchMock.mock.calls[0][1].body);
+    const systemPrompt = payload.systemInstruction.parts[0].text;
+    expect(systemPrompt).toContain('asks for a new spread');
+    expect(systemPrompt).toContain('recommend exactly one spread from the supplied catalog');
   });
 
   it('leaves the initial-reading shape untouched: per-card facets, synthesis, either/or close', async () => {

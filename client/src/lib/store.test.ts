@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { emptyTree } from './relationshipTree';
-import { LocalStorageStore, deleteReading, emptyDb, migrate } from './store';
+import { suggestMemories } from './memory';
+import { LocalStorageStore, beginSuggestedSpread, completeReading, deleteReading, emptyDb, migrate } from './store';
 import type { Db, Reading } from './types';
 
 // Minimal localStorage mock so these run in the node environment too.
@@ -132,6 +133,102 @@ describe('deleteReading', () => {
   it('leaves the database untouched for an unknown id', () => {
     const db = dbWithTwoReadings();
     expect(deleteReading(db, 'missing')).toEqual(db);
+  });
+});
+
+describe('beginSuggestedSpread', () => {
+  // The real session that prompted this: the Kasson Three-Card Spread
+  // (Knight of Wands / Magician reversed / The World) stayed a draft while
+  // the reader's suggested Hidden Meaning Reading started anyway, so the
+  // table and the chat diverged. Taking a suggested spread must finish the
+  // open reading first — complete it, file its memory suggestions for
+  // review — and seed the table with the new spread.
+  const kassonReading = (): Reading => ({
+    id: 'mx46dnu9-rjngwuq',
+    spreadName: 'Three-Card Spread',
+    question: "Kasson and I can't seem to reach actually comfortable",
+    cards: [
+      { cardId: 'knight-of-wands', reversed: false, position: 1, positionLabel: 'Past', positionMeaning: 'What shaped the situation?' },
+      { cardId: 'the-magician', reversed: true, position: 2, positionLabel: 'Present', positionMeaning: 'What is happening now?' },
+      { cardId: 'the-world', reversed: false, position: 3, positionLabel: 'Future', positionMeaning: 'Where things are headed?' },
+    ],
+    interpretation: 'That makes a lot of sense — wanting that ease with Kasson so badly that the very trying ends up getting in the way.',
+    createdAt: '2026-12-01T04:06:47.025Z',
+    status: 'draft',
+    reflections: [],
+    physicalDeck: false,
+  });
+
+  const kassonUserTexts = [
+    "Kasson and I can't seem to reach actually comfortable",
+    'yeah but what step',
+    "I dont know thats what im trying to figure out",
+  ];
+
+  function dbWithKassonDraft(): Db {
+    return {
+      ...emptyDb(),
+      readings: [kassonReading()],
+      chat: [
+        { id: 'm1', readingId: 'mx46dnu9-rjngwuq', role: 'user', text: kassonUserTexts[0], at: '2026-12-01T04:07:28.428Z' },
+        { id: 'm2', readingId: 'mx46dnu9-rjngwuq', role: 'reader', text: 'That makes a lot of sense.', at: '2026-12-01T04:07:29.292Z' },
+        { id: 'm3', readingId: 'mx46dnu9-rjngwuq', role: 'user', text: 'yeah but what step', at: '2026-12-01T04:08:23.087Z' },
+      ],
+    };
+  }
+
+  it('completes the previous draft, files its memory suggestions for review, and seeds the table with the suggested spread', () => {
+    const db = dbWithKassonDraft();
+    const suggestions = suggestMemories(db.readings[0], kassonUserTexts);
+    expect(suggestions.length).toBeGreaterThan(0);
+    const next = beginSuggestedSpread(
+      db,
+      'mx46dnu9-rjngwuq',
+      suggestions,
+      'Hidden Meaning Reading',
+      "Kasson and I can't seem to reach actually comfortable",
+    );
+    // The old reading is finished, not left as a draft.
+    expect(next.readings[0].status).toBe('complete');
+    // Its memory suggestions are filed for review, not lost.
+    expect(next.memories.map((m) => m.text)).toEqual(suggestions.map((s) => s.text));
+    expect(next.memories.every((m) => m.status === 'suggested')).toBe(true);
+    // The new reading starts on the table, seeded with the suggested spread.
+    expect(next.readingSetup).toEqual({
+      question: "Kasson and I can't seem to reach actually comfortable",
+      spreadName: 'Hidden Meaning Reading',
+      mode: 'draw',
+      drawn: [],
+      physical: {},
+    });
+    // The old reading's chat stays attached to the old reading.
+    expect(next.chat).toEqual(db.chat);
+    expect(next.chat.every((m) => m.readingId === 'mx46dnu9-rjngwuq')).toBe(true);
+  });
+
+  it('never files the same suggestion twice', () => {
+    const db = dbWithKassonDraft();
+    const suggestions = suggestMemories(db.readings[0], kassonUserTexts);
+    const alreadySaved = {
+      ...suggestions[0],
+      id: 'saved-1',
+      createdAt: '2026-12-01T04:06:05.249Z',
+      status: 'confirmed' as const,
+    };
+    const withSaved = { ...db, memories: [alreadySaved] };
+    const next = beginSuggestedSpread(withSaved, 'mx46dnu9-rjngwuq', suggestions, 'Hidden Meaning Reading', 'q');
+    expect(next.memories.filter((m) => m.text === suggestions[0].text)).toHaveLength(1);
+    expect(next.memories).toHaveLength(suggestions.length);
+  });
+
+  it('completeReading marks a reading complete and files its suggestions', () => {
+    const db = dbWithKassonDraft();
+    const suggestions = suggestMemories(db.readings[0], kassonUserTexts);
+    const next = completeReading(db, 'mx46dnu9-rjngwuq', suggestions);
+    expect(next.readings[0].status).toBe('complete');
+    expect(next.memories.map((m) => m.text)).toEqual(suggestions.map((s) => s.text));
+    expect(next.readingSetup).toBeUndefined();
+    expect(completeReading(db, 'missing', suggestions)).toEqual(db);
   });
 });
 

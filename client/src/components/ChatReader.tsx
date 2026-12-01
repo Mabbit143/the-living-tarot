@@ -15,6 +15,7 @@ import {
   requestsInterpretation,
 } from '../lib/reader';
 import { suggestMemories } from '../lib/memory';
+import { beginSuggestedSpread, completeReading as completeReadingInDb } from '../lib/store';
 import type { ChatMessage, Db, DrawnCard, Reading, VoiceId } from '../lib/types';
 import { newId, nowIso } from '../lib/types';
 
@@ -280,18 +281,7 @@ export default function ChatReader({ reading, db, updateDb, onDone, onBack, onSe
   }
 
   function completeReading() {
-    const createdAt = nowIso();
-    const newMemories = suggestions.map((suggestion) => ({ ...suggestion, id: newId(), createdAt }));
-    updateDb((d) => ({
-      ...d,
-      readings: d.readings.map((r) =>
-        r.id === reading.id ? { ...r, status: 'complete' as const } : r,
-      ),
-      memories: [
-        ...d.memories,
-        ...newMemories.filter((s) => !d.memories.some((m) => m.text === s.text)),
-      ],
-    }));
+    updateDb((d) => completeReadingInDb(d, reading.id, suggestions));
     onDone();
   }
 
@@ -323,13 +313,13 @@ export default function ChatReader({ reading, db, updateDb, onDone, onBack, onSe
   }
 
   /** Seed the reading table with the reader's suggested spread and take the
-   * user there, keeping this reading's question so they can edit it. */
+   * user there, keeping this reading's question so they can edit it. The
+   * open reading finishes first — complete it and file its memory
+   * suggestions for review — so the table and the chat never diverge: the
+   * old reading is done, the new one starts fresh. */
   function startSuggestedSpread(spreadName: string) {
     if (!getSpread(spreadName)) return;
-    updateDb((d) => ({
-      ...d,
-      readingSetup: { question: reading.question, spreadName, mode: 'draw', drawn: [], physical: {} },
-    }));
+    updateDb((d) => beginSuggestedSpread(d, reading.id, suggestions, spreadName, reading.question));
     onBack();
   }
 

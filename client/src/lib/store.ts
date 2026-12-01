@@ -7,8 +7,8 @@
 // remote store is not, and the app is written against the async shape from
 // the start.
 
-import type { CardSelection, Db, ReadingSetup } from './types';
-import { DB_VERSION, nowIso } from './types';
+import type { CardSelection, Db, MemoryItem, ReadingSetup } from './types';
+import { DB_VERSION, newId, nowIso } from './types';
 import { validateTree } from './relationshipTree';
 
 export interface StoreAdapter {
@@ -38,6 +38,49 @@ export function deleteReading(db: Db, id: string): Db {
     ...db,
     readings: db.readings.filter((reading) => reading.id !== id),
     chat: db.chat.filter((message) => message.readingId !== id),
+  };
+}
+
+/** Mark a reading complete and file its pending memory suggestions for
+ * review — the same transition as the "Complete this reading" button.
+ * Suggestions already saved are never duplicated, and the reading's chat
+ * stays attached to it. An unknown id returns the database unchanged. */
+export function completeReading(
+  db: Db,
+  readingId: string,
+  suggestions: Omit<MemoryItem, 'id' | 'createdAt'>[],
+): Db {
+  if (!db.readings.some((reading) => reading.id === readingId)) return db;
+  const createdAt = nowIso();
+  const newMemories = suggestions
+    .filter((suggestion) => !db.memories.some((memory) => memory.text === suggestion.text))
+    .map((suggestion) => ({ ...suggestion, id: newId(), createdAt }));
+  return {
+    ...db,
+    readings: db.readings.map((reading) =>
+      (reading.id === readingId ? { ...reading, status: 'complete' as const } : reading),
+    ),
+    memories: [...db.memories, ...newMemories],
+  };
+}
+
+/** Start a spread the reader suggested: finish the open reading first —
+ * complete it and file its memory suggestions for review — then seed the
+ * table with the suggested spread so the new reading opens there. Taking
+ * the suggestion is the user saying "move on", so the old reading closes
+ * here instead of lingering as a draft while the chat moves on to the new
+ * spread. The old reading's chat stays attached to the old reading; the
+ * new reading's chat starts fresh under its own id. */
+export function beginSuggestedSpread(
+  db: Db,
+  readingId: string,
+  suggestions: Omit<MemoryItem, 'id' | 'createdAt'>[],
+  spreadName: string,
+  question: string,
+): Db {
+  return {
+    ...completeReading(db, readingId, suggestions),
+    readingSetup: { question, spreadName, mode: 'draw', drawn: [], physical: {} },
   };
 }
 
