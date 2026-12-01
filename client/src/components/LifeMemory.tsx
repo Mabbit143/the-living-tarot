@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import VoiceInputButton from './VoiceInputButton';
+import { getCard } from '../lib/knowledge';
+import { linkMemory, removeCardLink, removePersonLink } from '../lib/memory';
 import type { Db, MemoryItem, MemoryKind } from '../lib/types';
 import { newId, nowIso } from '../lib/types';
 import { appendTranscript } from '../lib/voiceInput';
@@ -46,6 +48,7 @@ export default function LifeMemory({ db, updateDb }: Props) {
       source: 'you',
       confidence: 'high',
       createdAt: nowIso(),
+      ...linkMemory({ text: t, source: 'you' }, db.tree),
     };
     updateDb((d) => ({ ...d, memories: [item, ...d.memories] }));
     setText('');
@@ -54,11 +57,32 @@ export default function LifeMemory({ db, updateDb }: Props) {
   function saveEdit(id: string) {
     const t = editText.trim();
     if (!t) return;
+    // Edited words, new links: a name edited out drops its link, a name
+    // edited in gains one. Links the user removed by hand are re-derived
+    // here — editing the text is starting the link over.
     updateDb((d) => ({
       ...d,
-      memories: d.memories.map((m) => (m.id === id ? { ...m, text: t } : m)),
+      memories: d.memories.map((m) => (m.id === id
+        ? { ...m, text: t, ...linkMemory({ text: t, source: m.source }, d.tree) }
+        : m)),
     }));
     setEditingId(null);
+  }
+
+  /** Remove one person link (the review ×). The stored links are the
+   * source of truth, so the removal sticks. */
+  function removeLink(id: string, personId: string) {
+    updateDb((d) => ({
+      ...d,
+      memories: d.memories.map((m) => (m.id === id ? removePersonLink(m, personId) : m)),
+    }));
+  }
+
+  function removeCard(id: string) {
+    updateDb((d) => ({
+      ...d,
+      memories: d.memories.map((m) => (m.id === id ? removeCardLink(m) : m)),
+    }));
   }
 
   function renderList(list: MemoryItem[], actions: (m: MemoryItem) => React.ReactNode) {
@@ -85,6 +109,31 @@ export default function LifeMemory({ db, updateDb }: Props) {
                 <span className="muted small">
                   ({m.kind} · {m.timeframe} · {m.source} · {m.confidence} confidence)
                 </span>
+                {(m.people?.length || m.cardId) ? (
+                  <span className="muted small" style={{ display: 'block' }}>
+                    Linked to:{' '}
+                    {(m.people ?? []).map((personId) => {
+                      const person = db.tree?.people.find((p) => p.id === personId);
+                      if (!person) return null;
+                      return (
+                        <span key={personId}>
+                          {person.name}{' '}
+                          <button className="ghost" aria-label={`Remove link to ${person.name}`} onClick={() => removeLink(m.id, personId)}>
+                            ×
+                          </button>{' '}
+                        </span>
+                      );
+                    })}
+                    {m.cardId && getCard(m.cardId) && (
+                      <span>
+                        {getCard(m.cardId)?.name}{' '}
+                        <button className="ghost" aria-label="Remove card link" onClick={() => removeCard(m.id)}>
+                          ×
+                        </button>
+                      </span>
+                    )}
+                  </span>
+                ) : null}
                 <span className="row" style={{ marginTop: '0.2rem' }}>
                   {actions(m)}
                 </span>

@@ -232,6 +232,62 @@ describe('beginSuggestedSpread', () => {
   });
 });
 
+describe('completeReading files memory links', () => {
+  // The Nov 30 review screen showed a flat list: the Kyle frustration, the
+  // Kasson comfort question, and the Magician theme had no links to
+  // anything. Filing a suggestion must attach what it maps to — the tree
+  // people named in its words, and the card for card-suggested themes —
+  // so the review screen can show them and the reader can use them.
+  function dbWithTreeAndDraft(): Db {
+    const tree = emptyTree('Mabbit');
+    tree.people.push({
+      id: 'kyle', name: 'Kyle', kind: 'person', relationship: 'roommate, like a little brother',
+      standing: '', signifiers: [], alsoKnownAs: [], keyFacts: [], currentThreads: [],
+    });
+    return {
+      ...emptyDb(),
+      tree,
+      readings: [{
+        id: 'r1',
+        spreadName: 'Three-Card Spread',
+        question: 'What next?',
+        cards: [
+          { cardId: 'the-magician', reversed: true, position: 1, positionLabel: 'Present', positionMeaning: 'now' },
+        ],
+        interpretation: '',
+        createdAt: '2026-12-01T04:06:47.025Z',
+        status: 'draft',
+        reflections: [],
+        physicalDeck: false,
+      }],
+    };
+  }
+
+  it('links the Kyle suggestion to the Kyle node and the card theme to the card', () => {
+    const db = dbWithTreeAndDraft();
+    const suggestions = suggestMemories(db.readings[0], [
+      "Feeling frustrated that Kyle takes more than he contributes and wanting him to clean shared spaces. since he doesn't pay rent",
+    ]);
+    expect(suggestions).toHaveLength(2);
+    const next = completeReading(db, 'r1', suggestions);
+    const [kyleMemory, themeMemory] = next.memories;
+    expect(kyleMemory.people).toEqual(['kyle']);
+    expect(kyleMemory.cardId).toBeUndefined();
+    expect(themeMemory.cardId).toBe('the-magician');
+    expect(themeMemory.people).toEqual([]);
+  });
+
+  it('links nothing when the suggestion names nobody and no card', () => {
+    const db = dbWithTreeAndDraft();
+    const suggestions = suggestMemories(db.readings[0], [
+      'the friction of being out of sync. its like it should be easier to talk to him',
+    ]);
+    const next = completeReading(db, 'r1', suggestions);
+    expect(next.memories[0].people).toEqual([]);
+    expect(next.memories[0].cardId).toBeUndefined();
+  });
+});
+
 describe('LocalStorageStore relationship tree', () => {
   function fixtureTree() {
     const tree = emptyTree('June');

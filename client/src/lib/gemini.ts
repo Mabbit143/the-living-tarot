@@ -1,4 +1,5 @@
 import { getCard, getSpread } from './knowledge';
+import { linkedMemoryLines } from './memory';
 import { validateImportProposal, type ImportProposal } from './importFlow';
 import { personalAssociation } from './readingContext';
 import { treeContextLines } from './relationshipTree';
@@ -26,6 +27,18 @@ const readingEndpoint = `${apiBase}/api/reader/gemini`;
 // P1-4; release builds move to per-install identity instead.
 const proxySecret = (import.meta.env.VITE_TAROT_PROXY_SECRET as string | undefined ?? '').trim();
 const proxyAuthHeaders: Record<string, string> = proxySecret ? { Authorization: `Bearer ${proxySecret}` } : {};
+
+/** What travels with a drawn card: the reader's own association for it,
+ * plus any memories whose theme attaches to this card. Card-linked
+ * memories surface with the card's personal lexicon entry. */
+function cardAssociation(db: Db, cardId: string): string | undefined {
+  const personal = personalAssociation(db.lexicon[cardId])?.slice(0, 800);
+  const linked = db.memories
+    .filter((memory) => memory.status !== 'hidden' && memory.cardId === cardId)
+    .map((memory) => `Memory: ${memory.text}`.slice(0, 500));
+  const parts = [personal, ...linked].filter((part): part is string => Boolean(part));
+  return parts.length > 0 ? parts.join('\n') : undefined;
+}
 
 export async function geminiConfigured(signal?: AbortSignal): Promise<boolean> {
   const response = await fetch(keyEndpoint, { signal, cache: 'no-store', headers: proxyAuthHeaders });
@@ -71,7 +84,13 @@ export async function requestGeminiReply(
       .filter((text): text is string => Boolean(text))
     : [];
   const treeLines = db.geminiSavedContext ? treeContextLines(db.tree, context, db.readings) : [];
-  const memories = [...treeLines, ...rankedMemories].slice(0, 2);
+  // Memories linked to a person the question names travel with the
+  // subgraph, ahead of the general pile — the same way tree events
+  // already surface.
+  const linkedLines = db.geminiSavedContext ? linkedMemoryLines(db.memories, db.tree, context) : [];
+  // Four short lines is still a small prompt; the subgraph (person,
+  // events, linked memories) needs the room before the general pile.
+  const memories = [...treeLines, ...linkedLines, ...rankedMemories].slice(0, 4);
   const chat = messages.filter((turn) => turn.role === 'user' || turn.gemini === 'current-reading'
     || (db.geminiSavedContext && turn.gemini === 'with-saved-context'));
   // Cards past the spread's own positions are clarifiers pulled mid-chat:
@@ -91,7 +110,7 @@ export async function requestGeminiReply(
         id: card.cardId,
         position: card.position,
         reversed: card.reversed,
-        association: db.geminiSavedContext ? personalAssociation(db.lexicon[card.cardId])?.slice(0, 800) : undefined,
+        association: db.geminiSavedContext ? cardAssociation(db, card.cardId) : undefined,
         ...(index >= spreadSize ? { label: card.positionLabel, meaning: card.positionMeaning } : {}),
       })),
       ...(options?.clarifier ? { clarifier: options.clarifier } : {}),

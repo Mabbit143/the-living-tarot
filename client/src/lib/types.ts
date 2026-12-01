@@ -142,6 +142,15 @@ export interface MemoryItem {
   source: string;
   confidence: 'high' | 'medium' | 'low';
   createdAt: string;
+  /** Ids of tree people this memory is about, matched from names in the
+   * text at filing time. Only people the tree actually knows — a name
+   * with no node gets no link, never guessed. The user can remove a
+   * wrong link in review; the stored links are the source of truth. */
+  people?: string[];
+  /** Card this memory's theme attaches to, when the cards suggested the
+   * memory and the text names the card. Surfaces with the card's
+   * personal lexicon entry when that card is drawn. */
+  cardId?: string;
 }
 
 export interface ChatMessage {

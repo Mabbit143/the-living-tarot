@@ -201,6 +201,71 @@ describe('requestGeminiReply tree context', () => {
     await requestGeminiReply(reading, db, 'familiar', [], 'reading', 'hi', new AbortController().signal);
     expect(sentBody().memories).toEqual([]);
   });
+
+  it('includes a memory linked to the named person, ahead of the general pile', async () => {
+    const db = {
+      ...emptyDb(),
+      geminiSavedContext: true,
+      tree: fixtureTree(),
+      memories: [
+        {
+          id: 'm1', text: 'Mara called about the move.', kind: 'concern' as const,
+          timeframe: 'current' as const, status: 'confirmed' as const, source: 'you shared in Three-Card Spread',
+          confidence: 'low' as const, createdAt: '2026-11-29T00:00:00.000Z', people: ['mara'],
+        },
+        {
+          id: 'm2', text: 'A general worry about money.', kind: 'concern' as const,
+          timeframe: 'current' as const, status: 'confirmed' as const, source: 'chat',
+          confidence: 'high' as const, createdAt: '2026-11-29T00:00:00.000Z',
+        },
+      ],
+    };
+    stubFetch(200, { text: 'The cards say steady.' });
+    const named = { ...reading, question: 'What about Mara and me?' };
+    await requestGeminiReply(named, db, 'familiar', [], 'reading', 'hi', new AbortController().signal);
+    const memories = sentBody().memories as string[];
+    expect(memories.join(' ')).toContain('Memory about Mara: Mara called about the move.');
+  });
+
+  it('does not send a linked memory when the question names nobody', async () => {
+    const db = {
+      ...emptyDb(),
+      geminiSavedContext: true,
+      tree: fixtureTree(),
+      memories: [{
+        id: 'm1', text: 'Mara called about the move.', kind: 'concern' as const,
+        timeframe: 'current' as const, status: 'confirmed' as const, source: 'you shared in Three-Card Spread',
+        confidence: 'low' as const, createdAt: '2026-11-29T00:00:00.000Z', people: ['mara'],
+      }],
+    };
+    stubFetch(200, { text: 'The cards say steady.' });
+    await requestGeminiReply(reading, db, 'familiar', [], 'reading', 'hi', new AbortController().signal);
+    expect(sentBody().memories).toEqual([]);
+  });
+
+  it('carries a card-linked memory with that card’s lexicon entry', async () => {
+    const withFool: Reading = {
+      ...reading,
+      cards: [{ cardId: 'the-fool', reversed: false, position: 1, positionLabel: 'Past', positionMeaning: 'past' }],
+    };
+    const db = {
+      ...emptyDb(),
+      geminiSavedContext: true,
+      lexicon: {
+        'the-fool': { cardId: 'the-fool', personalMeaning: 'My leap card.', personalAssociations: [] },
+      },
+      memories: [{
+        id: 'm1', text: 'The Fool keeps showing up when I am about to jump.', kind: 'event' as const,
+        timeframe: 'current' as const, status: 'confirmed' as const, source: 'cards suggested in Three-Card Spread',
+        confidence: 'low' as const, createdAt: '2026-11-29T00:00:00.000Z', cardId: 'the-fool',
+      }],
+    };
+    stubFetch(200, { text: 'The cards say go.' });
+    await requestGeminiReply(withFool, db, 'familiar', [], 'reading', 'hi', new AbortController().signal);
+    const association = sentBody().cards[0].association as string;
+    expect(association).toContain('My leap card.');
+    expect(association).toContain('Memory: The Fool keeps showing up when I am about to jump.');
+  });
 });
 
 describe('requestImportExtraction', () => {

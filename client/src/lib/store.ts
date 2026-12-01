@@ -9,6 +9,7 @@
 
 import type { CardSelection, Db, MemoryItem, ReadingSetup } from './types';
 import { DB_VERSION, newId, nowIso } from './types';
+import { linkMemory } from './memory';
 import { validateTree } from './relationshipTree';
 
 export interface StoreAdapter {
@@ -44,7 +45,10 @@ export function deleteReading(db: Db, id: string): Db {
 /** Mark a reading complete and file its pending memory suggestions for
  * review — the same transition as the "Complete this reading" button.
  * Suggestions already saved are never duplicated, and the reading's chat
- * stays attached to it. An unknown id returns the database unchanged. */
+ * stays attached to it. Each filed memory carries its links (the tree
+ * people and card it maps to, matched from its own words — never
+ * guessed), so the review screen can show them and the reader can use
+ * them. An unknown id returns the database unchanged. */
 export function completeReading(
   db: Db,
   readingId: string,
@@ -54,7 +58,7 @@ export function completeReading(
   const createdAt = nowIso();
   const newMemories = suggestions
     .filter((suggestion) => !db.memories.some((memory) => memory.text === suggestion.text))
-    .map((suggestion) => ({ ...suggestion, id: newId(), createdAt }));
+    .map((suggestion) => ({ ...suggestion, ...linkMemory(suggestion, db.tree), id: newId(), createdAt }));
   return {
     ...db,
     readings: db.readings.map((reading) =>
